@@ -109,9 +109,9 @@ class BossTracker(var masterMode: Boolean = false) {
         // Predev (healer doing the S1 device during Storm) counts too.
         if (phase != Phase.TERMINALS && phase != Phase.STORM) return
         val groups = match.groups
-        val kind = when {
-            groups["c"] != null -> ObjectiveKind.DEVICE
-            groups["a"]?.value == "lever" -> ObjectiveKind.LEVER
+        val kind = when (groups["kind"]!!.value) {
+            "device" -> ObjectiveKind.DEVICE
+            "lever" -> ObjectiveKind.LEVER
             else -> ObjectiveKind.TERMINAL
         }
         val done = groups["done"]!!.value.toInt()

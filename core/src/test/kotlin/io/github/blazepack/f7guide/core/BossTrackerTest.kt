@@ -117,4 +117,19 @@ class BossTrackerTest {
         assertEquals("BlazePack", m.groupValues[2])
         assertEquals(DungeonClass.MAGE, DungeonClass.parse(m.groupValues[3]))
     }
+
+    @Test
+    fun `mc strad dev practice server lines are recognised`() {
+        val t = BossTracker(masterMode = true)
+        t.onChat("[BOSS] Maxor: WELL WELL WELL, LOOK WHO'S HERE!", 0)
+        assertEquals(Phase.MAXOR, t.phase)
+        t.onChat("[BOSS] Storm: Pathetic Maxor, just like expected.", 100)
+        t.onChat("[BOSS] Storm: I should have known that I stand no chance.", 200)
+        assertEquals(Phase.TERMINALS, t.phase)
+        t.onChat("Player1 activated a terminal (1/7)", 210)
+        t.onChat("Player2 activated a device (2/7)", 220)
+        assertEquals(2, t.sectionDone)
+        t.onChat("[BOSS] Wither-King: You... again?", 300)
+        assertEquals(Phase.WITHER_KING, t.phase)
+    }
 }
