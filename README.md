@@ -75,9 +75,7 @@ The download log is in `.minecraft/f7guide/updates/install.log`.
 
 ### Publishing a release
 
-1. Bump `mod_version` in `gradle.properties` and merge.
-2. Push a matching tag: `git tag v0.1.1 && git push origin v0.1.1`.
-3. The `release` workflow builds the jar and attaches it to a new GitHub release. `/f7guide update` picks it up.
+On GitHub, open **Releases → Draft a new release**, type a new tag such as `v0.1.1` (higher than the last one), pick the branch to release as the target, and publish. The `release` workflow builds that branch with the version from the tag and attaches the jar a minute or two later; `/f7guide update` picks it up. Pushing a tag from git works too.
 
 ## Layout
 
