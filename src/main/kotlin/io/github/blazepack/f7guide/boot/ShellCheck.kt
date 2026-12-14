@@ -8,7 +8,7 @@ import java.util.zip.ZipFile
 
 /**
  * Decides whether a new jar can be swapped in live: only if the loader part (this package, the
- * mixins, the mixin config, nested jars and fabric.mod.json apart from its version) is byte for
+ * mixins, the mixin config, nested jars, shaders and fabric.mod.json apart from its version) is byte for
  * byte the same as in the jar the game started with. Those parts are already wired into Minecraft
  * and Fabric and can't be replaced until the next launch.
  */
@@ -17,6 +17,8 @@ object ShellCheck {
         "io/github/blazepack/f7guide/boot/",
         "io/github/blazepack/f7guide/mixin/",
         "META-INF/jars/",
+        // Shaders are loaded with the game's resources at startup.
+        "assets/f7guide/shaders/",
     )
     private val files = setOf("f7guide.mixins.json")
 

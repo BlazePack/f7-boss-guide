@@ -16,9 +16,9 @@ Status: **Milestone 2** (first guide). For your class, the mod shows your curren
 
 `/f7guide gear` opens a screen that shows, class by class, the gear, pets, talismans, loadouts and pet rules you need for M7, and ticks off what you already have. It's meant for newer players working out what to buy next.
 
-- Pick a class on the left. Click its ☆ to make it your **favorite**: the checker opens on it from then on. You can still look at the other classes without changing your favorite. (`/f7guide gear mage` opens a class directly.)
-- Every upgrade is a chip coloured by tier: 🟢 starter, 🟡 major, 🟠 minor, 🔴 max tangible damage, ⚫ exorbitant. Filled = you have it. Hover any chip or line for details. Click a tier card at the top to see only that tier, or "Missing only" to hide what's done.
-- Things that can't be read from items (beacon, attributes, enrichments) are ticked by clicking the line.
+- Pick a class on the left (or ↑/↓). Click its ☆, or "Set favorite" next to the class name, to make it your **favorite**: the checker opens on it from then on. You can still look at the other classes without changing your favorite. (`/f7guide gear mage` opens a class directly.)
+- Every upgrade is a chip coloured by tier: 🟢 starter, 🟡 major, 🟠 minor, 🔴 max tangible damage, ⚫ exorbitant. Filled = you have it. Hover any chip or line for details. Click a tier card at the top to see only that tier, or flip "Missing only" to hide what's done. Tabs: Gear, Loadouts, Pet Rules (keys 1, 2, 3).
+- Things that can't be read from items (beacon, attributes, enrichments) are ticked by clicking the card, or the level chip for ones with levels.
 - **How it knows what you have:** it reads your inventory and armor all the time, and remembers the contents of storage menus when *you* open them: Wardrobe, Your Equipment and Stats, Accessory Bag, Pets, Ender Chest, Backpacks, Quiver, Personal Vault. The "SEEN" list on the left shows which ones it has seen. Magical Power comes from the Accessory Bag; Catacombs level from the tab list's Dungeons widget. Remembered items are kept in `config/f7guide-items.json`; `/f7guide gear forget` clears them.
 - Only Healer has a list so far. The other classes show "coming soon".
 
@@ -134,3 +134,5 @@ Requires JDK 25.
 ## Credits
 
 Chat trigger lines, coordinates and SkyBlock item fields (stars, gems, petInfo, menu titles) were learned from [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause) and [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0).
+
+The GUI's smooth rounded shapes (shaders in `assets/f7guide/shaders/`, `boot/UiPipelines.kt`, `ui/Rounded.kt`) are adapted from Odin's rounded-rect renderer under the BSD-3-Clause license; see [licenses/Odin-BSD-3-Clause.txt](licenses/Odin-BSD-3-Clause.txt).
