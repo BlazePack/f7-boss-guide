@@ -47,15 +47,45 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide alerts on` / `off` | Title + sound when your step changes |
 | `/f7guide skip` | Skip the current step |
 | `/f7guide strat reload` | Reload `config/f7guide-strat.json` |
+| `/f7guide update` | Download the newest release and switch to it in game, no restart (see below) |
+| `/f7guide update check` | Only say whether a newer version is out |
 
 Settings are saved in `config/f7guide.json`. Recordings are plain text; send them over so the mod can be tuned to what a server actually sends.
+
+## Updating in game
+
+`/f7guide update` downloads the newest jar from this repo's [GitHub releases](../../releases), checks its size and SHA-256, and switches the running guide over to it on the spot. When you close the game, a small helper swaps the jar in your `mods` folder, so the next launch starts on the new version too. Nothing to delete or copy by hand.
+
+How it works: the mod is split in two.
+
+- The **loader** (`boot/` and the mixin) is what Fabric loads. It registers every event and command once and forwards them to the guide.
+- The **guide** (everything else, including `core/`) is loaded from the downloaded jar in its own class loader and replaces the old one while you play. The boss phase carries over; anything else resets (best done outside a boss run).
+
+Java can't replace code that's already wired into Minecraft, so a release that changes the loader itself (`boot/`, the mixins, the mixin config or `fabric.mod.json` apart from the version) is installed when you close the game and needs a restart. The command tells you when that's the case. Resources Minecraft loads itself (textures, lang files) also need a restart; the strat pack and data files don't.
+
+Settings are in `config/f7guide-update.json`:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `repo` | `BlazePack/f7-boss-guide` | Where releases come from |
+| `githubToken` | none | Only while the repo is private: a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repo with read-only **Contents** access |
+| `checkOnJoin` | `true` | Say in chat once per launch when a newer version is out |
+
+The download log is in `.minecraft/f7guide/updates/install.log`.
+
+### Publishing a release
+
+1. Bump `mod_version` in `gradle.properties` and merge.
+2. Push a matching tag: `git tag v0.1.1 && git push origin v0.1.1`.
+3. The `release` workflow builds the jar and attaches it to a new GitHub release. `/f7guide update` picks it up.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `core/` | Pure Kotlin logic with no Minecraft dependency: chat triggers, boss phase state machine, timers. Unit tested. |
-| `src/main/kotlin/` | The Fabric mod: hooks Minecraft events into `core` and renders the HUD. |
+| `src/main/kotlin/.../boot/` | The loader: Fabric entry point, event forwarding, `/f7guide update`. Can't be swapped live; keep it small. |
+| `src/main/kotlin/` | The Fabric mod: hooks Minecraft events into `core` and renders the HUD. Swappable live. |
 | `src/main/resources/assets/f7guide/data/` | Static data such as Goldor terminal, device and lever coordinates. |
 
 ## Building
