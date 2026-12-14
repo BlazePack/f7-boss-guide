@@ -1,0 +1,9 @@
+{
+  "class": "TANK",
+  "title": "Tank",
+  "ready": false,
+  "intro": [ "The Tank list hasn't been written yet. It will show up here in a later update." ],
+  "sections": [],
+  "loadouts": [],
+  "petRules": []
+}

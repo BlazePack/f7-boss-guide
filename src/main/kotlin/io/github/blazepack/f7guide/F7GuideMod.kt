@@ -7,6 +7,8 @@ import io.github.blazepack.f7guide.core.ObjectiveTable
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
 import io.github.blazepack.f7guide.core.RunContext
+import io.github.blazepack.f7guide.gear.GearSheets
+import io.github.blazepack.f7guide.gear.ItemScanner
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 import java.util.Locale
@@ -35,6 +37,9 @@ object F7GuideMod {
         private set
 
     private var clientTick = 0L
+
+    /** A screen to open on the next tick (opening one from a chat command would be closed by the chat screen). */
+    var pendingScreen: (() -> Unit)? = null
     private var lastTickSourceServer = false
 
     /** On Hypixel, or anywhere when test mode is on. */
@@ -46,6 +51,8 @@ object F7GuideMod {
         config = Config.load()
         objectives = WorldReader.loadObjectives()
         Guidance.init()
+        GearSheets.reload()
+        ItemScanner.load()
         applyOverrides()
         Commands.build()
         logger.info("F7 Boss Guide {} started ({} objectives)", version, objectives.all.size)
@@ -53,6 +60,7 @@ object F7GuideMod {
 
     fun stop() {
         Recorder.stop()
+        ItemScanner.save()
     }
 
     fun onJoin() {
@@ -62,6 +70,7 @@ object F7GuideMod {
 
     fun onDisconnect() {
         Recorder.stop()
+        ItemScanner.save()
     }
 
     fun handleChat(line: String, simulated: Boolean) {
@@ -89,6 +98,11 @@ object F7GuideMod {
     fun onClientTick() {
         TickSource.onClientTick()
         clientTick++
+        pendingScreen?.let { open ->
+            pendingScreen = null
+            open()
+        }
+        ItemScanner.onClientTick()
         if (!active) return
 
         // If the tick source changes (server pings start or stop), running timers would jump.

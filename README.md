@@ -12,11 +12,40 @@ Status: **Milestone 2** (first guide). For your class, the mod shows your curren
 - If the guide gets stuck on a step, `/f7guide skip` moves on.
 - Boxes and lines are depth tested: they never show through walls.
 
+## M7 gear checker
+
+`/f7guide gear` opens a screen that shows, class by class, the gear, pets, talismans, loadouts and pet rules you need for M7, and ticks off what you already have. It's meant for newer players working out what to buy next.
+
+- Pick a class on the left. Click its ☆ to make it your **favorite**: the checker opens on it from then on. You can still look at the other classes without changing your favorite. (`/f7guide gear mage` opens a class directly.)
+- Every upgrade is a chip coloured by tier: 🟢 starter, 🟡 major, 🟠 minor, 🔴 max tangible damage, ⚫ exorbitant. Filled = you have it. Hover any chip or line for details. Click a tier card at the top to see only that tier, or "Missing only" to hide what's done.
+- Things that can't be read from items (beacon, attributes, enrichments) are ticked by clicking the line.
+- **How it knows what you have:** it reads your inventory and armor all the time, and remembers the contents of storage menus when *you* open them: Wardrobe, Your Equipment and Stats, Accessory Bag, Pets, Ender Chest, Backpacks, Quiver, Personal Vault. The "SEEN" list on the left shows which ones it has seen. Magical Power comes from the Accessory Bag; Catacombs level from the tab list's Dungeons widget. Remembered items are kept in `config/f7guide-items.json`; `/f7guide gear forget` clears them.
+- Only Healer has a list so far. The other classes show "coming soon".
+
+### Editing a class list
+
+Lists live in `src/main/resources/assets/f7guide/gear/<class>.json`. To try changes without rebuilding, copy one to `config/f7guide/gear/<class>.json`, edit it and run `/f7guide gear reload`.
+
+A list has `sections` (each with `entries` and optional `notes`), `loadouts`, `loadoutNotes`, `petRules` and `petRuleNotes`. An entry is one of:
+
+| `kind` | What it checks | Fields |
+| --- | --- | --- |
+| `item` (default) | You own one of these SkyBlock item ids | `ids`, or `idSuffix` (e.g. `"_ROD"` for any rod), `checks` |
+| `pet` | You own this pet | `pet` (petInfo type, e.g. `BLACK_CAT`), `checks` |
+| `stat` | A number reaches each step | `stat` (`MAGICAL_POWER`, `CATACOMBS`), `steps` with `min` |
+| `ladder` | Higher items replace lower ones (Master Skull T5/T6/T7) | `steps`, each with `ids` |
+| `manual` | Ticked by hand | `tier`, or `steps` with `label` |
+| `info` | Text only (loadout slots like "Power Stone: Buttery") | `label` |
+
+Every entry can have `label`, `tier`, `note`, `icon` (a vanilla item id such as `bow`), `optional`. `tier` is one of `STARTER`, `MAJOR`, `MINOR`, `MAX`, `EXORBITANT`.
+
+A check is `{ "type": ..., "label": ..., "steps": [ { "min": 6, "tier": "STARTER" }, { "min": 7, "tier": "MINOR" } ] }` (several levels) or `{ "type": ..., "tier": ... }` (yes/no). Types: `stars`, `enchant` (`value`/`values`: enchant ids like `power`, `ultimate_legion`), `no_enchant`, `reforge` (`values`), `gems` (`value`: gem type, steps `min` `"FLAWLESS"`/`"PERFECT"`), `id_prefix` (`STARRED_` = fragged), `int_at_least` (a custom data number like `item_tier`), `no_flag` (a custom data key that must be absent, like `stats_book`), `pet_level`, `pet_item`, `pet_rarity`. Upgrades without a tier count with the item.
+
 ## Rules this mod follows
 
 Hypixel bans mods that play for you. This mod is display only:
 
-- It reads chat, ticks, the tab list and the world, and it draws on your screen. Nothing else.
+- It reads chat, ticks, the tab list, the world and the items in menus you open yourself, and it draws on your screen. Nothing else.
 - It never clicks terminals, leaps, swaps gear, opens menus, moves or rotates you, or sends packets.
 - It never shows invisible entities or anything through walls that the game hides on purpose.
 - No ghost blocks, no cancelling vanilla actions.
@@ -47,6 +76,9 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide alerts on` / `off` | Title + sound when your step changes |
 | `/f7guide skip` | Skip the current step |
 | `/f7guide strat reload` | Reload `config/f7guide-strat.json` |
+| `/f7guide gear` | Open the M7 gear checker (`/f7guide gear healer` for a class) |
+| `/f7guide gear reload` | Reload the class lists (picks up `config/f7guide/gear/*.json`) |
+| `/f7guide gear forget` | Forget every remembered item |
 | `/f7guide update` | Download the newest release and switch to it in game, no restart (see below) |
 | `/f7guide update check` | Only say whether a newer version is out |
 
@@ -87,6 +119,7 @@ The download log is in `.minecraft/f7guide/updates/install.log`.
 | `src/main/kotlin/.../boot/` | The loader: Fabric entry point, event forwarding, `/f7guide update`. Can't be swapped live; keep it small. |
 | `src/main/kotlin/` | The Fabric mod: hooks Minecraft events into `core` and renders the HUD. Swappable live. |
 | `src/main/resources/assets/f7guide/data/` | Static data such as Goldor terminal, device and lever coordinates. |
+| `src/main/resources/assets/f7guide/gear/` | Gear checker lists, one per class. |
 
 ## Building
 
@@ -102,4 +135,4 @@ Requires JDK 25.
 
 ## Credits
 
-Chat trigger lines and coordinates were learned from [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause) and [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0).
+Chat trigger lines, coordinates and SkyBlock item fields (stars, gems, petInfo, menu titles) were learned from [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause) and [Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0).

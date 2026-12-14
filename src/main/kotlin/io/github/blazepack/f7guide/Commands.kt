@@ -6,6 +6,9 @@ import com.mojang.brigadier.context.CommandContext
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
+import io.github.blazepack.f7guide.gear.GearScreen
+import io.github.blazepack.f7guide.gear.GearSheets
+import io.github.blazepack.f7guide.gear.ItemScanner
 import com.mojang.brigadier.CommandDispatcher
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
@@ -102,10 +105,27 @@ object Commands {
                         val step = Guidance.skipCurrent()
                         it.reply(if (step != null) "Skipped: ${step.label}" else "No current step.")
                     })
+                    .then(literal("gear")
+                        .executes { openGear(it, null) }
+                        .then(literal("reload").executes { it.reply("Loaded ${GearSheets.reload()} gear lists.") })
+                        .then(literal("forget").executes {
+                            ItemScanner.clear()
+                            it.reply("Forgot every scanned item. Open your menus again to rescan.")
+                        })
+                        .then(argument("class", StringArgumentType.word()).executes {
+                            openGear(it, StringArgumentType.getString(it, "class"))
+                        }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )
         }
+    }
+
+    private fun openGear(ctx: CommandContext<FabricClientCommandSource>, name: String?): Int {
+        val clazz = name?.let { DungeonClass.parse(it) }
+        if (clazz == DungeonClass.UNKNOWN) return ctx.reply("§cUnknown class '$name'. Use archer, berserk, healer, mage or tank.")
+        F7GuideMod.pendingScreen = { GearScreen.open(clazz) }
+        return 1
     }
 
     private fun setTestMode(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {

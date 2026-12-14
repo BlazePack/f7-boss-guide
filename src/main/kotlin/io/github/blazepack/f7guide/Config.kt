@@ -33,6 +33,12 @@ class Config {
     /** Title + sound when your next step changes. */
     var alerts: Boolean = true
 
+    /** Class the gear checker opens on, e.g. "HEALER". Null = the class you play (or Healer). */
+    var favoriteClass: String? = null
+
+    /** Gear checker lines you tick by hand ("HEALER:beacon" -> steps ticked). */
+    var gearTicks: MutableMap<String, Int> = mutableMapOf()
+
     companion object {
         private val gson = GsonBuilder().setPrettyPrinting().create()
         private val path = FabricLoader.getInstance().configDir.resolve("f7guide.json")

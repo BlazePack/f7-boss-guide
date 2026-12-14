@@ -1,0 +1,298 @@
+{
+  "class": "HEALER",
+  "title": "Healer",
+  "ready": true,
+  "intro": [
+    "Individual items' upgrades only mention main upgrades, so you are assumed to have the subsidiary upgrades (ex. Recombs, Fuming Potato Books, Ancient on armor, etc.)."
+  ],
+  "sections": [
+    {
+      "id": "general",
+      "title": "General Requirements",
+      "entries": [
+        { "id": "cata", "kind": "stat", "stat": "CATACOMBS", "label": "Catacombs level", "icon": "skeleton_skull",
+          "note": "There is no Catacombs level requirement for Healer since healer doesn't need to deal damage in boss. Just make sure to be able to clear without dying.",
+          "steps": [ { "min": 50, "tier": "MAJOR", "label": "Cata 50" } ] },
+        { "id": "mp", "kind": "stat", "stat": "MAGICAL_POWER", "label": "Magical Power", "icon": "amethyst_shard",
+          "steps": [ { "min": 1000, "tier": "STARTER" }, { "min": 1400, "tier": "MAJOR" }, { "min": 1600, "tier": "MAX" } ] },
+        { "id": "beacon", "kind": "manual", "label": "Beacon: T5 Beacon on Crit Chance with Scorching Power Crystal", "tier": "MAJOR", "icon": "beacon" },
+        { "id": "arrows", "kind": "item", "label": "Arrows: Bouncy", "ids": ["BOUNCY_ARROW"], "icon": "arrow" },
+        { "id": "attributes", "kind": "manual", "label": "Attributes", "note": "Prio unknown.", "icon": "prismarine_shard",
+          "steps": [ { "label": "Prio 5-4", "tier": "STARTER" }, { "label": "Prio 3-2-1", "tier": "MAJOR" } ] },
+        { "id": "enrichments", "kind": "manual", "label": "Accessory enrichments: Crit Chance", "tier": "MAJOR", "icon": "glowstone_dust" }
+      ]
+    },
+    {
+      "id": "weapons",
+      "title": "Weapons",
+      "entries": [
+        { "id": "terminator", "label": "Precise Soul Eater Terminator", "ids": ["TERMINATOR"], "icon": "bow",
+          "checks": [
+            { "type": "reforge", "value": "precise", "label": "Precise" },
+            { "type": "enchant", "value": "ultimate_soul_eater", "label": "Soul Eater", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 7, "tier": "STARTER" }, { "min": 10, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "power", "label": "Power", "steps": [ { "min": 6, "tier": "STARTER" }, { "min": 7, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "overload", "label": "Overload", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "toxophilite", "label": "Toxophilite", "steps": [ { "min": 1, "tier": "STARTER" }, { "min": 10, "tier": "EXORBITANT" } ] }
+          ] },
+        { "id": "last_breath", "label": "Last Breath", "ids": ["LAST_BREATH", "STARRED_LAST_BREATH"], "icon": "bow",
+          "checks": [
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" }, { "min": 10, "tier": "EXORBITANT" } ] },
+            { "type": "enchant", "value": "flame", "label": "Flame", "tier": "STARTER", "note": "It does not proc debuff but why not" },
+            { "type": "enchant", "values": ["ultimate_duplex", "ultimate_reiterate"], "label": "Duplex", "steps": [ { "min": 1, "tier": "STARTER" }, { "min": 5, "tier": "EXORBITANT" } ] },
+            { "type": "enchant", "value": "power", "label": "Power", "steps": [ { "min": 6, "tier": "STARTER" }, { "min": 7, "tier": "EXORBITANT" } ] },
+            { "type": "enchant", "value": "overload", "label": "Overload", "steps": [ { "min": 5, "tier": "EXORBITANT" } ] },
+            { "type": "no_enchant", "value": "toxophilite", "label": "NO Toxophilite*" },
+            { "type": "no_flag", "value": "stats_book", "label": "NO Book of Stats*" },
+            { "type": "no_enchant", "value": "piercing", "label": "Do NOT use Piercing" }
+          ] },
+        { "id": "soul_whip", "label": "Soul Whip", "ids": ["SOUL_WHIP"], "icon": "fishing_rod",
+          "checks": [
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "lethality", "label": "Lethality", "steps": [ { "min": 6, "tier": "STARTER" } ] }
+          ] },
+        { "id": "flaming_flay", "label": "Flaming Flay", "ids": ["FLAMING_FLAY"], "tier": "EXORBITANT", "icon": "fishing_rod",
+          "note": "Listed under Soul Whip." }
+      ],
+      "notes": [
+        "* These upgrades update the item's tooltip each time you get a kill/receive XP, resetting the item in your hand and restarting your pull back. This is extremely rare to occur in a real run and mess up your shot, but still better to not have them. You can remove Toxophilite but not Book of Stats. It is recommended but not necessary to replace your weapon with one that doesn't have one."
+      ]
+    },
+    {
+      "id": "armor",
+      "title": "Armor",
+      "entries": [
+        { "id": "necron_head", "label": "Golden/Diamond Necron Head", "ids": ["GOLD_NECRON_HEAD", "DIAMOND_NECRON_HEAD"], "icon": "wither_skeleton_skull",
+          "checks": [
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 8, "tier": "STARTER" }, { "min": 10, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "ultimate_legion", "label": "Legion", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "gems", "value": "JASPER", "label": "Jaspers", "steps": [ { "min": "FLAWLESS", "tier": "STARTER", "label": "Flawless" }, { "min": "PERFECT", "tier": "MAJOR", "label": "Perfect" } ] },
+            { "type": "enchant", "value": "growth", "label": "Growth", "steps": [ { "min": 6, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "protection", "label": "Protection", "steps": [ { "min": 6, "tier": "STARTER" } ] }
+          ] },
+        { "id": "skeleton_master", "label": "Skeleton Master Chestplate", "ids": ["SKELETON_MASTER_CHESTPLATE"], "icon": "leather_chestplate",
+          "checks": [
+            { "type": "int_at_least", "value": "item_tier", "label": "Floor", "steps": [ { "min": 10, "label": "Floor 10" } ] },
+            { "type": "int_at_least", "value": "baseStatBoostPercentage", "label": "Quality", "steps": [ { "min": 50, "label": "50%" } ] },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 8, "tier": "STARTER" }, { "min": 10, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "ultimate_legion", "label": "Legion", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "gems", "value": "JASPER", "label": "Jaspers", "steps": [ { "min": "FLAWLESS", "tier": "STARTER", "label": "Flawless" }, { "min": "PERFECT", "tier": "MAJOR", "label": "Perfect" } ] },
+            { "type": "enchant", "value": "growth", "label": "Growth", "steps": [ { "min": 6, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "protection", "label": "Protection", "steps": [ { "min": 6, "tier": "STARTER" } ] }
+          ] },
+        { "id": "necron_leggings", "label": "Necron's Leggings", "ids": ["POWER_WITHER_LEGGINGS"], "icon": "leather_leggings",
+          "checks": [
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 8, "tier": "STARTER" }, { "min": 10, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "ultimate_legion", "label": "Legion", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "gems", "value": "JASPER", "label": "Jaspers", "steps": [ { "min": "FLAWLESS", "tier": "STARTER", "label": "Flawless" }, { "min": "PERFECT", "tier": "MAJOR", "label": "Perfect" } ] },
+            { "type": "enchant", "value": "growth", "label": "Growth", "steps": [ { "min": 6, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "protection", "label": "Protection", "steps": [ { "min": 6, "tier": "STARTER" } ] }
+          ] },
+        { "id": "maxor_boots", "label": "Maxor Boots", "ids": ["SPEED_WITHER_BOOTS"], "icon": "leather_boots",
+          "checks": [
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 8, "tier": "STARTER" }, { "min": 10, "tier": "MINOR" } ] },
+            { "type": "enchant", "value": "ultimate_legion", "label": "Legion", "steps": [ { "min": 5, "tier": "STARTER" } ] },
+            { "type": "gems", "value": "JASPER", "label": "Jaspers", "steps": [ { "min": "FLAWLESS", "tier": "STARTER", "label": "Flawless" }, { "min": "PERFECT", "tier": "MAJOR", "label": "Perfect" } ] },
+            { "type": "enchant", "value": "growth", "label": "Growth", "steps": [ { "min": 6, "tier": "STARTER" } ] },
+            { "type": "enchant", "value": "protection", "label": "Protection", "steps": [ { "min": 6, "tier": "STARTER" } ] }
+          ] }
+      ],
+      "notes": [ "P3 set and relic set are in the Loadouts tab." ]
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment",
+      "entries": [
+        { "id": "bone_necklace", "label": "Blended Bone Necklace", "ids": ["STARRED_BONE_NECKLACE", "BONE_NECKLACE"], "icon": "bone",
+          "checks": [
+            { "type": "reforge", "value": "blended", "label": "Blended" },
+            { "type": "id_prefix", "value": "STARRED_", "label": "Fragged", "tier": "STARTER" },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" }, { "min": 8, "tier": "MINOR" }, { "min": 10, "tier": "MAX" } ] },
+            { "type": "enchant", "value": "ultimate_the_one", "label": "The One", "steps": [ { "min": 5, "tier": "MAJOR" } ] }
+          ] },
+        { "id": "sa_cloak", "label": "Waxed Shadow Assassin Cloak", "ids": ["STARRED_SHADOW_ASSASSIN_CLOAK", "SHADOW_ASSASSIN_CLOAK"], "icon": "black_banner",
+          "checks": [
+            { "type": "reforge", "value": "waxed", "label": "Waxed" },
+            { "type": "id_prefix", "value": "STARRED_", "label": "Fragged", "tier": "STARTER" },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" }, { "min": 8, "tier": "MINOR" }, { "min": 10, "tier": "MAX" } ] },
+            { "type": "enchant", "value": "ultimate_the_one", "label": "The One", "steps": [ { "min": 5, "tier": "MAJOR" } ] }
+          ] },
+        { "id": "adaptive_belt", "label": "Blended/Bloodshot Adaptive Belt", "ids": ["STARRED_ADAPTIVE_BELT", "ADAPTIVE_BELT"], "icon": "lead",
+          "checks": [
+            { "type": "reforge", "values": ["blended", "bloodshot"], "label": "Blended/Bloodshot" },
+            { "type": "reforge", "value": "bloodshot", "label": "Bloodshot Belt", "tier": "MAJOR" },
+            { "type": "id_prefix", "value": "STARRED_", "label": "Fragged", "tier": "STARTER" },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" }, { "min": 8, "tier": "MINOR" }, { "min": 10, "tier": "MAX" } ] },
+            { "type": "enchant", "value": "ultimate_the_one", "label": "The One", "steps": [ { "min": 5, "tier": "MAJOR" } ] }
+          ] },
+        { "id": "soulweaver", "label": "Blended Soulweaver Gloves", "ids": ["SOULWEAVER_GLOVES"], "icon": "leather_horse_armor",
+          "checks": [
+            { "type": "reforge", "value": "blended", "label": "Blended" },
+            { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "tier": "STARTER" }, { "min": 8, "tier": "MINOR" }, { "min": 10, "tier": "MAX" } ] },
+            { "type": "enchant", "value": "ultimate_the_one", "label": "The One", "steps": [ { "min": 5, "tier": "MAJOR" } ] }
+          ] }
+      ],
+      "notes": [
+        "All fragged (except gloves).",
+        "Blended on legendary quality gives slightly more stats than Waxed."
+      ]
+    },
+    {
+      "id": "pets",
+      "title": "Pets",
+      "entries": [
+        { "id": "black_cat", "kind": "pet", "label": "Lvl 100 Black Cat (Unalloyed Speed)", "pet": "BLACK_CAT", "tier": "STARTER", "icon": "black_dye",
+          "checks": [
+            { "type": "pet_level", "label": "Level", "steps": [ { "min": 100, "label": "Lvl 100" } ] },
+            { "type": "pet_item", "value": "UNALLOYED_SPEED", "label": "Unalloyed Speed", "tier": "MAJOR" }
+          ] },
+        { "id": "golden_dragon", "kind": "pet", "label": "Lvl 200 Golden Dragon (Unalloyed Speed)", "pet": "GOLDEN_DRAGON", "tier": "STARTER", "icon": "dragon_egg",
+          "checks": [
+            { "type": "pet_level", "label": "Level", "steps": [ { "min": 200, "label": "Lvl 200" } ] },
+            { "type": "pet_item", "value": "UNALLOYED_SPEED", "label": "Unalloyed Speed", "tier": "MAJOR" }
+          ] },
+        { "id": "phoenix", "kind": "pet", "label": "Any level Phoenix", "pet": "PHOENIX", "tier": "STARTER", "icon": "blaze_powder" },
+        { "id": "jellyfish", "kind": "pet", "label": "Lvl 100 Legendary Jellyfish", "pet": "JELLYFISH", "tier": "MAX", "icon": "slime_ball",
+          "checks": [
+            { "type": "pet_level", "label": "Level", "steps": [ { "min": 100, "label": "Lvl 100" } ] },
+            { "type": "pet_rarity", "value": "LEGENDARY", "label": "Legendary" }
+          ] }
+      ]
+    },
+    {
+      "id": "talismans",
+      "title": "Notable Talismans",
+      "entries": [
+        { "id": "book_of_progression", "label": "Book of Progression on Damage", "ids": ["BOOK_OF_PROGRESSION"], "tier": "STARTER", "icon": "book",
+          "note": "Which stat it is on can't be read; check it's on Damage." },
+        { "id": "master_skull", "kind": "ladder", "label": "Master Skull", "icon": "wither_skeleton_skull",
+          "steps": [
+            { "label": "T5", "tier": "STARTER", "ids": ["MASTER_SKULL_TIER_5", "MASTER_SKULL_TIER_6", "MASTER_SKULL_TIER_7"] },
+            { "label": "T6", "tier": "MAJOR", "ids": ["MASTER_SKULL_TIER_6", "MASTER_SKULL_TIER_7"] },
+            { "label": "T7", "tier": "MINOR", "ids": ["MASTER_SKULL_TIER_7"] }
+          ] },
+        { "id": "generals_medallion", "label": "General's Medallion", "ids": ["GENERAL_MEDALLION"], "tier": "STARTER", "icon": "gold_nugget" },
+        { "id": "infinipot", "label": "Infinipot", "ids": ["INFINIPOT"], "tier": "STARTER", "icon": "potion" }
+      ]
+    },
+    {
+      "id": "misc",
+      "title": "Misc. Items",
+      "entries": [
+        { "id": "spirit_mask", "label": "Spirit Mask", "ids": ["SPIRIT_MASK", "STARRED_SPIRIT_MASK"], "icon": "player_head" },
+        { "id": "bonzo_mask", "label": "Bonzo's Mask", "ids": ["BONZO_MASK", "STARRED_BONZO_MASK"], "icon": "player_head" },
+        { "id": "bonzo_staff", "label": "Bonzo Staff", "ids": ["BONZO_STAFF", "STARRED_BONZO_STAFF"], "icon": "blaze_rod" },
+        { "id": "jerrychine", "label": "Jerrychine", "ids": ["JERRY_STAFF"], "optional": true, "icon": "golden_horse_armor" },
+        { "id": "fishing_rod", "label": "Any Fishing Rod (for Pet Rules)", "idSuffix": "_ROD", "icon": "fishing_rod",
+          "note": "Pro tip: Lava rods don't break when landing in p3 lava." },
+        { "id": "menders_crown", "label": "Empowered Mender's Crown", "ids": ["MENDER_CROWN"], "optional": true, "icon": "golden_helmet",
+          "note": "Only if you're playing with lower level Tanks." },
+        { "id": "hyperion", "label": "Hyperion (for healing and bats)", "ids": ["HYPERION"], "icon": "iron_sword" },
+        { "id": "aotv", "label": "Aspect of the Void", "ids": ["ASPECT_OF_THE_VOID"], "icon": "diamond_shovel" },
+        { "id": "infinileap", "label": "Infinileap", "ids": ["INFINITE_SPIRIT_LEAP"], "icon": "ender_pearl" },
+        { "id": "dungeonbreaker", "label": "Dungeonbreaker", "ids": ["DUNGEONBREAKER"], "icon": "diamond_pickaxe" },
+        { "id": "gyro", "label": "Gyrokinetic Wand", "ids": ["GYROKINETIC_WAND"], "icon": "blaze_rod" },
+        { "id": "superboom", "label": "Superboom TNT", "ids": ["SUPERBOOM_TNT"], "icon": "tnt",
+          "note": "Not infiniboom since that has a cooldown." },
+        { "id": "ice_spray", "label": "Ice Spray Wand", "ids": ["ICE_SPRAY_WAND", "STARRED_ICE_SPRAY_WAND"], "icon": "stick" },
+        { "id": "twilight", "label": "Twilight Arrow Poison", "ids": ["TWILIGHT_ARROW_POISON"], "icon": "purple_dye",
+          "note": "Like a lot of it." }
+      ]
+    }
+  ],
+  "loadouts": [
+    {
+      "name": "Clear",
+      "entries": [
+        { "slot": "Helmet", "label": "Ancient Diamond Necron Head", "ids": ["DIAMOND_NECRON_HEAD"], "icon": "wither_skeleton_skull",
+          "checks": [ { "type": "reforge", "value": "ancient", "label": "Ancient" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Chestplate", "label": "Ancient Skeleton Master Chestplate", "ids": ["SKELETON_MASTER_CHESTPLATE"], "icon": "leather_chestplate",
+          "checks": [ { "type": "reforge", "value": "ancient", "label": "Ancient" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Leggings", "label": "Ancient Necron's Leggings", "ids": ["POWER_WITHER_LEGGINGS"], "icon": "leather_leggings",
+          "checks": [ { "type": "reforge", "value": "ancient", "label": "Ancient" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Boots", "label": "Shiny Ancient Maxor's Boots", "ids": ["SPEED_WITHER_BOOTS"], "icon": "leather_boots",
+          "checks": [ { "type": "reforge", "value": "ancient", "label": "Ancient" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Necklace", "label": "Blended Bone Necklace", "ids": ["STARRED_BONE_NECKLACE", "BONE_NECKLACE"], "icon": "bone",
+          "checks": [ { "type": "reforge", "value": "blended", "label": "Blended" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Cloak", "label": "Waxed Shadow Assassin Cloak", "ids": ["STARRED_SHADOW_ASSASSIN_CLOAK", "SHADOW_ASSASSIN_CLOAK"], "icon": "black_banner",
+          "checks": [ { "type": "reforge", "value": "waxed", "label": "Waxed" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Belt", "label": "Bloodshot Adaptive Belt", "ids": ["STARRED_ADAPTIVE_BELT", "ADAPTIVE_BELT"], "icon": "lead",
+          "checks": [ { "type": "reforge", "value": "bloodshot", "label": "Bloodshot" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Gloves/Bracelet", "label": "Blended Soulweaver Gloves", "ids": ["SOULWEAVER_GLOVES"], "icon": "leather_horse_armor",
+          "checks": [ { "type": "reforge", "value": "blended", "label": "Blended" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 10, "label": "10★" } ] } ] },
+        { "slot": "Pet", "kind": "pet", "label": "[Lvl 200] Golden Dragon (Unalloyed)", "pet": "GOLDEN_DRAGON", "icon": "dragon_egg",
+          "checks": [ { "type": "pet_level", "label": "Level", "steps": [ { "min": 200, "label": "Lvl 200" } ] }, { "type": "pet_item", "value": "UNALLOYED_SPEED", "label": "Unalloyed" } ] },
+        { "slot": "HOTM", "kind": "info", "label": "None" },
+        { "slot": "HOTF", "kind": "info", "label": "None" },
+        { "slot": "Power Stone", "kind": "info", "label": "Fortuitous" },
+        { "slot": "Tuning Template Slot", "kind": "info", "label": "All Speed (or read note below)" }
+      ]
+    },
+    {
+      "name": "Relic Set",
+      "entries": [
+        { "slot": "Helmet", "label": "Cow Hat", "ids": ["COW_HEAD"], "icon": "leather_helmet" },
+        { "slot": "Chestplate", "label": "Light Skeleton Master Chestplate", "ids": ["SKELETON_MASTER_CHESTPLATE"], "icon": "leather_chestplate",
+          "checks": [ { "type": "reforge", "value": "light", "label": "Light" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Leggings", "label": "Light Maxor's Leggings", "ids": ["SPEED_WITHER_LEGGINGS"], "icon": "leather_leggings",
+          "checks": [ { "type": "reforge", "value": "light", "label": "Light" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Boots", "label": "Light Spirit Boots", "ids": ["THORNS_BOOTS", "STARRED_THORNS_BOOTS"], "icon": "leather_boots",
+          "checks": [ { "type": "reforge", "value": "light", "label": "Light" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Necklace", "kind": "info", "label": "None" },
+        { "slot": "Cloak", "kind": "info", "label": "None" },
+        { "slot": "Belt", "kind": "info", "label": "None" },
+        { "slot": "Gloves/Bracelet", "kind": "info", "label": "None" },
+        { "slot": "Pet", "kind": "pet", "label": "[Lvl 100] Black Cat (Unalloyed)", "pet": "BLACK_CAT", "icon": "black_dye",
+          "checks": [ { "type": "pet_level", "label": "Level", "steps": [ { "min": 100, "label": "Lvl 100" } ] }, { "type": "pet_item", "value": "UNALLOYED_SPEED", "label": "Unalloyed" } ] },
+        { "slot": "HOTM", "kind": "info", "label": "None" },
+        { "slot": "HOTF", "kind": "info", "label": "None" },
+        { "slot": "Power Stone", "kind": "info", "label": "Buttery" },
+        { "slot": "Tuning Template Slot", "kind": "info", "label": "All Speed" }
+      ]
+    },
+    {
+      "name": "P3 Set",
+      "entries": [
+        { "slot": "Helmet", "label": "Giant Spirit Mask", "ids": ["STARRED_SPIRIT_MASK", "SPIRIT_MASK"], "icon": "player_head",
+          "checks": [ { "type": "reforge", "value": "giant", "label": "Giant" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Chestplate", "label": "Giant Goldor's Chestplate", "ids": ["TANK_WITHER_CHESTPLATE"], "icon": "leather_chestplate",
+          "checks": [ { "type": "reforge", "value": "giant", "label": "Giant" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Leggings", "label": "Giant Goldor's Leggings", "ids": ["TANK_WITHER_LEGGINGS"], "icon": "leather_leggings",
+          "checks": [ { "type": "reforge", "value": "giant", "label": "Giant" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Boots", "label": "Giant Goldor's Boots", "ids": ["TANK_WITHER_BOOTS"], "icon": "leather_boots",
+          "checks": [ { "type": "reforge", "value": "giant", "label": "Giant" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Necklace", "label": "Fortified Bone Necklace", "ids": ["STARRED_BONE_NECKLACE", "BONE_NECKLACE"], "icon": "bone",
+          "checks": [ { "type": "reforge", "value": "fortified", "label": "Fortified" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Cloak", "label": "Blood-Soaked Vanquished Ghast Cloak", "ids": ["VANQUISHED_GHAST_CLOAK"], "icon": "white_banner",
+          "checks": [ { "type": "reforge", "value": "blood_soaked", "label": "Blood-Soaked" } ] },
+        { "slot": "Belt", "label": "Fortified Black Belt", "ids": ["DOJO_BLACK_BELT"], "icon": "lead",
+          "checks": [ { "type": "reforge", "value": "fortified", "label": "Fortified" } ] },
+        { "slot": "Gloves/Bracelet", "label": "Fortified Soulweaver Gloves", "ids": ["SOULWEAVER_GLOVES"], "icon": "leather_horse_armor",
+          "checks": [ { "type": "reforge", "value": "fortified", "label": "Fortified" }, { "type": "stars", "label": "Stars", "steps": [ { "min": 5, "label": "5★" } ] } ] },
+        { "slot": "Pet", "kind": "pet", "label": "[Lvl 100] Black Cat (Unalloyed)", "pet": "BLACK_CAT", "icon": "black_dye",
+          "checks": [ { "type": "pet_level", "label": "Level", "steps": [ { "min": 100, "label": "Lvl 100" } ] }, { "type": "pet_item", "value": "UNALLOYED_SPEED", "label": "Unalloyed" } ] },
+        { "slot": "HOTM", "kind": "info", "label": "None" },
+        { "slot": "HOTF", "kind": "info", "label": "None" },
+        { "slot": "Power Stone", "kind": "info", "label": "Buttery" },
+        { "slot": "Tuning Template Slot", "kind": "info", "label": "All Speed" }
+      ]
+    }
+  ],
+  "loadoutNotes": [
+    "As for clear, it's also possible to have just enough speed to reach 500 speed in clear and put the rest in Crit Chance for more DPS. At Cata 50 with maxed gear, this requires 135 tuning points.",
+    "A P3 set is used in terminals in order to achieve 500 or 550 (with unalloyed speed pet item) speed with less tuning points on speed, therefore more on crit chance (if tuning to cc in clear set). Doesn't need any major but might as well put some basic upgrades such as g5p5, rejuvenate 5 and 5 stars to make it way better than Necron set.",
+    "A Relic set is optional, but might as well have it so you don't have to keep a cow hat in your inventory."
+  ],
+  "petRules": [
+    { "title": "On Enter Island", "when": "You enter Dungeon.", "equip": "[Lvl 100] Jellyfish", "heldItem": "Foraging Exp Boost" },
+    { "title": "On Start Dungeon Floor", "when": "You begin Catacombs Master Mode Floor VII.", "equip": "[Lvl 200] Golden Dragon", "heldItem": "Unalloyed Speed" },
+    { "title": "On Throw Fishing Hook", "when": "You throw a fishing hook.", "equip": "[Lvl 100] Phoenix", "heldItem": "Unalloyed Speed",
+      "except": ["You have a Phoenix pet equipped."] },
+    { "title": "On Throw Fishing Hook", "when": "You throw a fishing hook.", "equip": "[Lvl 100] Black Cat", "heldItem": "Unalloyed Speed",
+      "except": ["You have a Black Cat pet equipped.", "You have a Golden Dragon pet equipped."] }
+  ],
+  "petRuleNotes": [
+    "2-loop pet rules are now better than 3-loop since you use p3 loadouts now, so you don't need to rod swap back to Gdrag.",
+    "The extra exceptions on Black Cat make it so Phoenix gets spawned when casting a rod anywhere, essentially allowing a sort of \"panic\" button."
+  ]
+}
