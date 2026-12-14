@@ -308,7 +308,7 @@ object Updater {
         val mc = Minecraft.getInstance()
         mc.execute {
             val msg = Component.literal("§6[F7 Guide] §r$text")
-            if (source != null) source.sendFeedback(msg) else mc.player?.displayClientMessage(msg, false)
+            if (source != null) source.sendFeedback(msg) else mc.player?.sendSystemMessage(msg)
         }
     }
 }
