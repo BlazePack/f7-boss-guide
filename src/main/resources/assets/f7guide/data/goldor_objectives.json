@@ -1,0 +1,295 @@
+{
+  "_source": "Coordinates from Skyblocker's goldorwaypoints.json (LGPL-3.0), device positions cross-checked against Odin. Still to verify in game. Section = Goldor section 1-4.",
+  "objectives": [
+    {
+      "id": "S1.DEV",
+      "section": 1,
+      "kind": "DEVICE",
+      "pos": [
+        110,
+        121,
+        91
+      ]
+    },
+    {
+      "id": "S1.T1",
+      "section": 1,
+      "kind": "TERMINAL",
+      "pos": [
+        111,
+        113,
+        73
+      ]
+    },
+    {
+      "id": "S1.T2",
+      "section": 1,
+      "kind": "TERMINAL",
+      "pos": [
+        111,
+        119,
+        79
+      ]
+    },
+    {
+      "id": "S1.T3",
+      "section": 1,
+      "kind": "TERMINAL",
+      "pos": [
+        89,
+        112,
+        92
+      ]
+    },
+    {
+      "id": "S1.T4",
+      "section": 1,
+      "kind": "TERMINAL",
+      "pos": [
+        89,
+        122,
+        101
+      ]
+    },
+    {
+      "id": "S1.L1",
+      "section": 1,
+      "kind": "LEVER",
+      "pos": [
+        106,
+        124,
+        113
+      ]
+    },
+    {
+      "id": "S1.L2",
+      "section": 1,
+      "kind": "LEVER",
+      "pos": [
+        94,
+        124,
+        113
+      ]
+    },
+    {
+      "id": "S2.DEV",
+      "section": 2,
+      "kind": "DEVICE",
+      "pos": [
+        60,
+        132,
+        143
+      ]
+    },
+    {
+      "id": "S2.T1",
+      "section": 2,
+      "kind": "TERMINAL",
+      "pos": [
+        68,
+        109,
+        121
+      ]
+    },
+    {
+      "id": "S2.T2",
+      "section": 2,
+      "kind": "TERMINAL",
+      "pos": [
+        59,
+        120,
+        122
+      ]
+    },
+    {
+      "id": "S2.T3",
+      "section": 2,
+      "kind": "TERMINAL",
+      "pos": [
+        47,
+        109,
+        121
+      ]
+    },
+    {
+      "id": "S2.T4",
+      "section": 2,
+      "kind": "TERMINAL",
+      "pos": [
+        40,
+        124,
+        122
+      ]
+    },
+    {
+      "id": "S2.T5",
+      "section": 2,
+      "kind": "TERMINAL",
+      "pos": [
+        39,
+        108,
+        143
+      ]
+    },
+    {
+      "id": "S2.L1",
+      "section": 2,
+      "kind": "LEVER",
+      "pos": [
+        27,
+        124,
+        127
+      ]
+    },
+    {
+      "id": "S2.L2",
+      "section": 2,
+      "kind": "LEVER",
+      "pos": [
+        23,
+        132,
+        138
+      ]
+    },
+    {
+      "id": "S3.DEV",
+      "section": 3,
+      "kind": "DEVICE",
+      "pos": [
+        0,
+        120,
+        77
+      ]
+    },
+    {
+      "id": "S3.T1",
+      "section": 3,
+      "kind": "TERMINAL",
+      "pos": [
+        -3,
+        109,
+        112
+      ]
+    },
+    {
+      "id": "S3.T2",
+      "section": 3,
+      "kind": "TERMINAL",
+      "pos": [
+        -3,
+        119,
+        93
+      ]
+    },
+    {
+      "id": "S3.T3",
+      "section": 3,
+      "kind": "TERMINAL",
+      "pos": [
+        19,
+        123,
+        93
+      ]
+    },
+    {
+      "id": "S3.T4",
+      "section": 3,
+      "kind": "TERMINAL",
+      "pos": [
+        -3,
+        109,
+        77
+      ]
+    },
+    {
+      "id": "S3.L1",
+      "section": 3,
+      "kind": "LEVER",
+      "pos": [
+        14,
+        122,
+        55
+      ]
+    },
+    {
+      "id": "S3.L2",
+      "section": 3,
+      "kind": "LEVER",
+      "pos": [
+        2,
+        122,
+        55
+      ]
+    },
+    {
+      "id": "S4.DEV",
+      "section": 4,
+      "kind": "DEVICE",
+      "pos": [
+        63,
+        127,
+        35
+      ]
+    },
+    {
+      "id": "S4.T1",
+      "section": 4,
+      "kind": "TERMINAL",
+      "pos": [
+        41,
+        109,
+        29
+      ]
+    },
+    {
+      "id": "S4.T2",
+      "section": 4,
+      "kind": "TERMINAL",
+      "pos": [
+        44,
+        121,
+        29
+      ]
+    },
+    {
+      "id": "S4.T3",
+      "section": 4,
+      "kind": "TERMINAL",
+      "pos": [
+        67,
+        109,
+        29
+      ]
+    },
+    {
+      "id": "S4.T4",
+      "section": 4,
+      "kind": "TERMINAL",
+      "pos": [
+        72,
+        115,
+        48
+      ]
+    },
+    {
+      "id": "S4.L1",
+      "section": 4,
+      "kind": "LEVER",
+      "pos": [
+        86,
+        128,
+        46
+      ]
+    },
+    {
+      "id": "S4.L2",
+      "section": 4,
+      "kind": "LEVER",
+      "pos": [
+        84,
+        121,
+        34
+      ]
+    }
+  ]
+}
