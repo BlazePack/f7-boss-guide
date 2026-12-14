@@ -89,6 +89,14 @@ class BossTracker(var masterMode: Boolean = false) {
         return events
     }
 
+    /** Test mode: jump straight to a phase (and section for terminals), e.g. on a practice server. */
+    fun forcePhase(to: Phase, forcedSection: Int = 1): List<BossEvent> {
+        val events = mutableListOf<BossEvent>()
+        setPhase(to, events)
+        if (to == Phase.TERMINALS) startSection(forcedSection.coerceIn(1, 4), events) else section = 0
+        return events
+    }
+
     /** Fallback when we joined mid-fight or missed a line (e.g. after a reconnect). */
     fun syncFromY(y: Double): List<BossEvent> {
         if (phase != Phase.NONE) return emptyList()

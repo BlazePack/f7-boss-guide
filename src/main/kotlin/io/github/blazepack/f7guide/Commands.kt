@@ -1,0 +1,126 @@
+package io.github.blazepack.f7guide
+
+import com.mojang.brigadier.arguments.IntegerArgumentType
+import com.mojang.brigadier.arguments.StringArgumentType
+import com.mojang.brigadier.context.CommandContext
+import io.github.blazepack.f7guide.core.DungeonClass
+import io.github.blazepack.f7guide.core.Phase
+import io.github.blazepack.f7guide.core.RecordEntry
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
+import net.minecraft.network.chat.Component
+
+/**
+ * /f7guide commands. Mostly for testing on practice servers. They only change this mod's own
+ * state; nothing is sent to the server.
+ */
+object Commands {
+    private fun CommandContext<FabricClientCommandSource>.reply(text: String): Int {
+        source.sendFeedback(Component.literal("§6[F7 Guide] §r$text"))
+        return 1
+    }
+
+    fun register() {
+        ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
+            dispatcher.register(
+                literal("f7guide")
+                    .executes { it.reply(F7GuideMod.statusText()) }
+                    .then(literal("status").executes { it.reply(F7GuideMod.statusText()) })
+                    .then(literal("testmode")
+                        .then(literal("on").executes { setTestMode(it, true) })
+                        .then(literal("off").executes { setTestMode(it, false) }))
+                    .then(literal("class")
+                        .then(literal("auto").executes { setClass(it, null) })
+                        .then(argument("name", StringArgumentType.word()).executes {
+                            setClass(it, StringArgumentType.getString(it, "name"))
+                        }))
+                    .then(literal("floor")
+                        .then(literal("auto").executes { setFloor(it, null) })
+                        .then(argument("floor", StringArgumentType.word()).executes {
+                            setFloor(it, StringArgumentType.getString(it, "floor"))
+                        }))
+                    .then(literal("phase")
+                        .then(argument("phase", StringArgumentType.word())
+                            .executes { setPhase(it, StringArgumentType.getString(it, "phase"), 1) }
+                            .then(argument("section", IntegerArgumentType.integer(1, 4)).executes {
+                                setPhase(it, StringArgumentType.getString(it, "phase"), IntegerArgumentType.getInteger(it, "section"))
+                            })))
+                    .then(literal("reset").executes {
+                        F7GuideMod.resetRun()
+                        it.reply("Boss state reset.")
+                    })
+                    .then(literal("sim")
+                        .then(argument("line", StringArgumentType.greedyString()).executes {
+                            val line = StringArgumentType.getString(it, "line")
+                            F7GuideMod.handleChat(line, simulated = true)
+                            it.reply("Simulated: $line → ${F7GuideMod.tracker.phase.label}")
+                        }))
+                    .then(literal("record")
+                        .then(literal("on").executes {
+                            val path = Recorder.start("manual")
+                            it.reply(if (path != null) "Recording to ${path.fileName}" else "Could not start recording, see the log.")
+                        })
+                        .then(literal("off").executes {
+                            val path = Recorder.stop()
+                            it.reply(if (path != null) "Saved ${path.toAbsolutePath()}" else "Not recording.")
+                        })
+                        .then(literal("auto")
+                            .then(literal("on").executes { setAutoRecord(it, true) })
+                            .then(literal("off").executes { setAutoRecord(it, false) })))
+                    .then(literal("note")
+                        .then(argument("text", StringArgumentType.greedyString()).executes {
+                            if (!Recorder.active) return@executes it.reply("Not recording. Use /f7guide record on first.")
+                            Recorder.write(RecordEntry.Note(TickSource.now, StringArgumentType.getString(it, "text")))
+                            it.reply("Note added.")
+                        }))
+                    .then(literal("pos").executes { it.reply(F7GuideMod.positionText()) })
+                    .then(literal("hud")
+                        .then(literal("on").executes { setHud(it, true) })
+                        .then(literal("off").executes { setHud(it, false) }))
+            )
+        }
+    }
+
+    private fun setTestMode(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {
+        F7GuideMod.config.testMode = on
+        F7GuideMod.config.save()
+        return ctx.reply("Test mode ${if (on) "§aon§r: works on any server" else "§coff§r: Hypixel only"}.")
+    }
+
+    private fun setClass(ctx: CommandContext<FabricClientCommandSource>, name: String?): Int {
+        if (name != null && DungeonClass.parse(name) == DungeonClass.UNKNOWN) {
+            return ctx.reply("§cUnknown class '$name'. Use archer, berserk, healer, mage, tank or auto.")
+        }
+        F7GuideMod.config.classOverride = name?.uppercase()
+        F7GuideMod.config.save()
+        F7GuideMod.applyOverrides()
+        return ctx.reply(if (name == null) "Class: read from tab list." else "Class forced to ${name.uppercase()}.")
+    }
+
+    private fun setFloor(ctx: CommandContext<FabricClientCommandSource>, floor: String?): Int {
+        F7GuideMod.config.floorOverride = floor?.uppercase()
+        F7GuideMod.config.save()
+        F7GuideMod.applyOverrides()
+        return ctx.reply(if (floor == null) "Floor: read from scoreboard." else "Floor forced to ${floor.uppercase()}.")
+    }
+
+    private fun setPhase(ctx: CommandContext<FabricClientCommandSource>, text: String, section: Int): Int {
+        val phase = Phase.parse(text) ?: return ctx.reply("§cUnknown phase '$text'. Use p1, p2, p3, core, p4, p5 or none.")
+        F7GuideMod.forcePhase(phase, section)
+        return ctx.reply("Phase forced to ${phase.label}" + if (phase == Phase.TERMINALS) " section $section." else ".")
+    }
+
+    private fun setAutoRecord(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {
+        F7GuideMod.config.recordRuns = on
+        F7GuideMod.config.save()
+        return ctx.reply("Auto recording ${if (on) "on: every boss run is saved" else "off"}.")
+    }
+
+    private fun setHud(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {
+        F7GuideMod.config.debugHud = on
+        F7GuideMod.config.save()
+        return ctx.reply("Debug HUD ${if (on) "on" else "off"}.")
+    }
+}

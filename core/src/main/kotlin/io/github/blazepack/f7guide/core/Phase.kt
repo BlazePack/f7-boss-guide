@@ -12,6 +12,19 @@ enum class Phase(val label: String) {
     DONE("Cleared");
 
     companion object {
+        /** "p1".."p5", "core", "none", "done" or the enum name. */
+        fun parse(text: String): Phase? = when (text.lowercase()) {
+            "p1", "maxor" -> MAXOR
+            "p2", "storm" -> STORM
+            "p3", "terms", "terminals" -> TERMINALS
+            "core", "goldor" -> GOLDOR_CORE
+            "p4", "necron" -> NECRON
+            "p5", "king", "wk" -> WITHER_KING
+            "none" -> NONE
+            "done" -> DONE
+            else -> entries.firstOrNull { it.name.equals(text, ignoreCase = true) }
+        }
+
         /**
          * Rough phase from the player's height, the same bands Odin uses.
          * Only a fallback: chat triggers are the source of truth because each floor of the

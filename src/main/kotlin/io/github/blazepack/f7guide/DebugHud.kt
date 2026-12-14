@@ -10,13 +10,18 @@ object DebugHud {
     private const val GOLD = 0xFFFFAA00.toInt()
 
     fun render(graphics: GuiGraphicsExtractor, @Suppress("UNUSED_PARAMETER") delta: DeltaTracker) {
+        if (!F7GuideMod.config.debugHud || !F7GuideMod.active) return
         val tracker = F7GuideMod.tracker
         if (tracker.phase == Phase.NONE) return
         val font = F7GuideMod.mc.font
-        val now = F7GuideMod.tick
+        val now = TickSource.now
+        val ctx = F7GuideMod.context
 
         val lines = buildList {
             add("F7 Guide: ${tracker.phase.label}")
+            add("${ctx.effectiveFloor ?: "?"} · ${ctx.myClass(F7GuideMod.myName())}" +
+                (if (F7GuideMod.config.testMode) " · TEST" else "") +
+                (if (Recorder.active) " · REC" else ""))
             if (tracker.section > 0) {
                 add("Section ${tracker.section}: ${tracker.sectionDone}/${tracker.sectionTotal}" +
                     if (tracker.gateDestroyed) " (gate open)" else "")

@@ -12,6 +12,7 @@
       { "adapter": "kotlin", "value": "io.github.blazepack.f7guide.F7GuideMod" }
     ]
   },
+  "mixins": ["f7guide.mixins.json"],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": ">=${fabric_api_version}",
