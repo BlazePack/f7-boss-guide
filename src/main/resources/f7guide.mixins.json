@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.blazepack.f7guide.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ServerTickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
