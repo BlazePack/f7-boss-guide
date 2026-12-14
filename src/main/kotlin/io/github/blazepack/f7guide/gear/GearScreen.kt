@@ -1,5 +1,6 @@
 package io.github.blazepack.f7guide.gear
 
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.blazepack.f7guide.F7GuideMod
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.gear.CheckResult
@@ -27,7 +28,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import org.lwjgl.glfw.GLFW
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
@@ -224,7 +224,7 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             val x = event.x()
             val y = event.y()
             val frame = Frame(null, x.toInt(), y.toInt())
@@ -246,11 +246,11 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
     override fun keyPressed(event: KeyEvent): Boolean {
         val classes = GearSheets.classes
         when (event.key()) {
-            GLFW.GLFW_KEY_1 -> switchTab(Tab.GEAR)
-            GLFW.GLFW_KEY_2 -> switchTab(Tab.LOADOUTS)
-            GLFW.GLFW_KEY_3 -> switchTab(Tab.PET_RULES)
-            GLFW.GLFW_KEY_UP -> classes.getOrNull(classes.indexOf(viewing) - 1)?.let(::switchClass)
-            GLFW.GLFW_KEY_DOWN -> classes.getOrNull(classes.indexOf(viewing) + 1)?.let(::switchClass)
+            InputConstants.KEY_1 -> switchTab(Tab.GEAR)
+            InputConstants.KEY_2 -> switchTab(Tab.LOADOUTS)
+            InputConstants.KEY_3 -> switchTab(Tab.PET_RULES)
+            InputConstants.KEY_UP -> classes.getOrNull(classes.indexOf(viewing) - 1)?.let(::switchClass)
+            InputConstants.KEY_DOWN -> classes.getOrNull(classes.indexOf(viewing) + 1)?.let(::switchClass)
             else -> return super.keyPressed(event)
         }
         return true

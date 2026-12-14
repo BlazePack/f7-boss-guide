@@ -9,6 +9,7 @@ import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
 import org.joml.Matrix3x2f
 import org.joml.Matrix3x2fc
+import org.joml.Vector2f
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -78,7 +79,7 @@ object Rounded {
         val qy0 = floor(top - padding).toInt()
         val qx1 = ceil(right + padding).toInt()
         val qy1 = ceil(bottom + padding).toInt()
-        val quad = ScreenRectangle(qx0, qy0, qx1 - qx0, qy1 - qy0).transformOutward(pose)
+        val quad = transformOutward(ScreenRectangle(qx0, qy0, qx1 - qx0, qy1 - qy0), pose)
         val bounds = if (scissor != null) scissor.intersection(quad) else quad
 
         val r = (radius.coerceIn(0f, MAX_RADIUS) * RADIUS_SCALE).roundToInt().coerceIn(0, 255)
@@ -91,6 +92,24 @@ object Rounded {
                 if (shadow) UiPipelines.ROUND_RECT_SHADOW else UiPipelines.ROUND_RECT, scissor, bounds,
             ),
         )
+    }
+
+    private val corner = Vector2f()
+
+    /** Screen-space bounds of [r] after [pose] (Odin's Scissor.kt). */
+    private fun transformOutward(r: ScreenRectangle, pose: Matrix3x2fc): ScreenRectangle {
+        var minX = Float.MAX_VALUE
+        var minY = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for ((px, py) in listOf(r.left() to r.top(), r.right() to r.top(), r.right() to r.bottom(), r.left() to r.bottom())) {
+            pose.transformPosition(px.toFloat(), py.toFloat(), corner)
+            minX = min(minX, corner.x); maxX = max(maxX, corner.x)
+            minY = min(minY, corner.y); maxY = max(maxY, corner.y)
+        }
+        val left = floor(minX).toInt()
+        val top = floor(minY).toInt()
+        return ScreenRectangle(left, top, ceil(maxX).toInt() - left, ceil(maxY).toInt() - top)
     }
 
     private fun snapshot(current: Matrix3x2fc): Matrix3x2f {
