@@ -27,8 +27,11 @@ dependencies {
     runtimeOnly("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
 
     implementation(project(":core"))
-    include(project(":core"))
 }
+
+// core is packed into the mod jar as plain classes (not a nested jar) so /f7guide update can load
+// a newer copy of it live, from the downloaded jar (see boot/ModuleClassLoader.kt).
+evaluationDependsOn(":core")
 
 loom {
     runConfigs.named("client") {
@@ -41,6 +44,10 @@ loom {
 }
 
 tasks {
+    jar {
+        from(project(":core").the<SourceSetContainer>()["main"].output)
+    }
+
     processResources {
         inputs.properties(project.properties.filterValues { it is String })
         filesMatching("fabric.mod.json") {

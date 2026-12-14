@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import io.github.blazepack.f7guide.core.BlockPos3
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.locale.Language
@@ -25,11 +24,7 @@ object WorldRenderer {
     private const val LINE = 0xFFFFFF55.toInt()
     private const val BEAM_HEIGHT = 30.0
 
-    fun register() {
-        LevelRenderEvents.COLLECT_SUBMITS.register { context -> render(context) }
-    }
-
-    private fun render(context: LevelRenderContext) {
+    fun render(context: LevelRenderContext) {
         if (!F7GuideMod.active) return
         val view = Guidance.view ?: return
         val current = view.current ?: return

@@ -1,0 +1,52 @@
+name: release
+# Publishes the mod jar to a GitHub release; /f7guide update downloads it from the newest one.
+# Either push a tag like v0.1.1, or create a release on GitHub's Releases page (new tag v0.1.1,
+# target the branch to release). The version comes from the tag, so gradle.properties needn't match.
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: gradle/actions/wrapper-validation@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: version from the tag
+        id: v
+        run: |
+          tag="${{ github.event.release.tag_name || github.ref_name }}"
+          case "$tag" in v[0-9]*) ;; *) echo "Tag $tag must look like v0.1.1" >&2; exit 1;; esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: build and test
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build -Pmod_version=${{ steps.v.outputs.version }}
+
+      - name: attach the jar to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.v.outputs.tag }}"
+          jars=$(ls build/libs/*.jar | grep -v -- '-sources.jar$')
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" $jars --clobber
+          else
+            gh release create "$tag" --title "$tag" --generate-notes $jars
+          fi
