@@ -19,7 +19,19 @@ class Config {
     var floorOverride: String? = null
 
     /** Show the debug readout. */
-    var debugHud: Boolean = true
+    var debugHud: Boolean = false
+
+    /** Show the per-class guide (HUD panel, target box, labels). */
+    var guide: Boolean = true
+
+    /** Draw a line from you to your current target. Off by default (see README rules). */
+    var lineToTarget: Boolean = false
+
+    /** Dim boxes on your later targets in this section. */
+    var showUpcoming: Boolean = true
+
+    /** Title + sound when your next step changes. */
+    var alerts: Boolean = true
 
     companion object {
         private val gson = GsonBuilder().setPrettyPrinting().create()

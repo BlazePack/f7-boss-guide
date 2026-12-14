@@ -4,7 +4,7 @@ import io.github.blazepack.f7guide.core.Phase
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
-/** Temporary on-screen readout of the tracker state. Replaced by the real guide HUD in Milestone 2. */
+/** Raw tracker state for testing (/f7guide hud on). Drawn above the guide panel. */
 object DebugHud {
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val GOLD = 0xFFFFAA00.toInt()

@@ -1,9 +1,6 @@
 package io.github.blazepack.f7guide
 
-import com.google.gson.JsonParser
-import io.github.blazepack.f7guide.core.BlockPos3
-import io.github.blazepack.f7guide.core.Objective
-import io.github.blazepack.f7guide.core.ObjectiveKind
+import io.github.blazepack.f7guide.core.DataLoader
 import io.github.blazepack.f7guide.core.ObjectiveTable
 import net.minecraft.world.scores.DisplaySlot
 
@@ -31,17 +28,6 @@ object WorldReader {
     fun loadObjectives(): ObjectiveTable {
         val stream = WorldReader::class.java.getResourceAsStream("/assets/f7guide/data/goldor_objectives.json")
             ?: return ObjectiveTable(emptyList()).also { F7GuideMod.logger.warn("goldor_objectives.json missing") }
-        val root = stream.reader().use { JsonParser.parseReader(it).asJsonObject }
-        val list = root.getAsJsonArray("objectives").map { el ->
-            val o = el.asJsonObject
-            val pos = o.getAsJsonArray("pos")
-            Objective(
-                id = o.get("id").asString,
-                section = o.get("section").asInt,
-                kind = ObjectiveKind.valueOf(o.get("kind").asString),
-                pos = BlockPos3(pos[0].asInt, pos[1].asInt, pos[2].asInt),
-            )
-        }
-        return ObjectiveTable(list)
+        return stream.reader().use(DataLoader::objectives)
     }
 }

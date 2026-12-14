@@ -1,0 +1,44 @@
+package io.github.blazepack.f7guide.core
+
+/** What a strat step asks the player to do. */
+enum class StepAction {
+    /** Do a terminal, device or lever ([StratStep.target] is an objective id such as "S1.T2"). */
+    OBJECTIVE,
+
+    /** Walk to a spot ([StratStep.pos]). Done when you get within [StratStep.radius]. */
+    GOTO,
+
+    /** Leap to a teammate of class [StratStep.leapTo]. Done when a later step starts or you arrive. */
+    LEAP,
+
+    /** Put on / switch to an item ([StratStep.item]). Reminder only. */
+    SWAP,
+
+    /** Anything else ("Break the gate", "DPS Goldor"). */
+    INFO,
+}
+
+/**
+ * One instruction for one class. Steps are ordered by [order] inside a (phase, section) slot;
+ * section is 0 outside the terminal phase.
+ */
+data class StratStep(
+    val clazz: DungeonClass,
+    val phase: Phase,
+    val section: Int,
+    val order: Int,
+    val action: StepAction,
+    val label: String,
+    val target: String? = null,
+    val pos: BlockPos3? = null,
+    val radius: Double = 3.0,
+    val leapTo: DungeonClass? = null,
+    val item: String? = null,
+) {
+    val key: String get() = "${clazz.name}:${phase.name}:$section:$order"
+}
+
+data class StratPack(val id: String, val name: String, val steps: List<StratStep>) {
+    fun stepsFor(clazz: DungeonClass, phase: Phase, section: Int): List<StratStep> =
+        steps.filter { it.clazz == clazz && it.phase == phase && it.section == section }.sortedBy { it.order }
+}
