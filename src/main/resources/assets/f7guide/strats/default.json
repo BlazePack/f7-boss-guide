@@ -1,0 +1,157 @@
+{
+  "id": "default",
+  "name": "Default (common public F7 strat, green+yellow Storm)",
+  "_notes": "Built from the Floor 7 Guide (Advanced), the Beginner's Guide to F7 and the M7 roles thread. Terminal numbers follow goldor_objectives.json; which lever is 'left' or 'right' still has to be confirmed in game.",
+  "routes": {
+    "ARCHER": {
+      "MAXOR": [
+        { "do": "INFO", "label": "DPS Maxor, then drop to P3 and wait at Simon Says" }
+      ],
+      "STORM": [
+        { "do": "INFO", "label": "Wait near Simon Says; go to S1 levers when Healer leaps" }
+      ],
+      "TERMINALS:1": [
+        { "do": "OBJECTIVE", "target": "S1.L1", "label": "Lever" },
+        { "do": "OBJECTIVE", "target": "S1.L2", "label": "Lever" },
+        { "do": "INFO", "label": "Break the gate" }
+      ],
+      "TERMINALS:2": [
+        { "do": "OBJECTIVE", "target": "S2.T4", "label": "Terminal 4" },
+        { "do": "OBJECTIVE", "target": "S2.L2", "label": "Lever" },
+        { "do": "INFO", "label": "Break the gate" }
+      ],
+      "TERMINALS:3": [
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" },
+        { "do": "OBJECTIVE", "target": "S3.T4", "label": "Terminal 4" },
+        { "do": "OBJECTIVE", "target": "S3.L1", "label": "Lever" },
+        { "do": "OBJECTIVE", "target": "S3.L2", "label": "Lever" },
+        { "do": "INFO", "label": "Break the gate" }
+      ],
+      "TERMINALS:4": [
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
+        { "do": "OBJECTIVE", "target": "S4.T2", "label": "Terminal 2" },
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" }
+      ],
+      "GOLDOR_CORE": [
+        { "do": "SWAP", "item": "Bonzo / Spirit Mask", "label": "Death-saves on: Bonzo, Spirit, Phoenix" },
+        { "do": "INFO", "label": "Shoot Goldor in the tunnel, no melee" }
+      ],
+      "NECRON": [ { "do": "INFO", "label": "DPS Necron" } ],
+      "WITHER_KING": [ { "do": "INFO", "label": "Archer team dragons: Purple > Blue > Red > Green > Orange" } ]
+    },
+    "BERSERK": {
+      "MAXOR": [ { "do": "INFO", "label": "Take the right crystal (twice)" } ],
+      "STORM": [ { "do": "INFO", "label": "Clear the red/purple side, then head to the S4 device (pre 4)" } ],
+      "TERMINALS:1": [
+        { "do": "OBJECTIVE", "target": "S4.DEV", "label": "Pre 4: Target Practice device" },
+        { "do": "LEAP", "leapTo": "TANK", "label": "Leap to Tank" }
+      ],
+      "TERMINALS:2": [
+        { "do": "OBJECTIVE", "target": "S2.T5", "label": "Terminal 5" },
+        { "do": "OBJECTIVE", "target": "S2.T3", "label": "Terminal 3" }
+      ],
+      "TERMINALS:3": [
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" },
+        { "do": "OBJECTIVE", "target": "S3.T3", "label": "Terminal 3" }
+      ],
+      "TERMINALS:4": [
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
+        { "do": "OBJECTIVE", "target": "S4.T3", "label": "Terminal 3" },
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" }
+      ],
+      "GOLDOR_CORE": [ { "do": "INFO", "label": "Follow Goldor at range, no melee in the tunnel" } ],
+      "NECRON": [ { "do": "INFO", "label": "DPS Necron" } ],
+      "WITHER_KING": [ { "do": "INFO", "label": "Berserk team dragons: Orange > Green > Red > Blue > Purple" } ]
+    },
+    "HEALER": {
+      "MAXOR": [ { "do": "INFO", "label": "Go to P3 for predev (Simon Says)" } ],
+      "STORM": [
+        { "do": "OBJECTIVE", "target": "S1.DEV", "label": "Predev: Simon Says" },
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
+        { "do": "GOTO", "pos": [46, 169, 41], "radius": 12, "label": "Green pad: lower the green pillar on Storm" },
+        { "do": "LEAP", "leapTo": "ARCHER", "label": "Leap to Archer" }
+      ],
+      "TERMINALS:1": [
+        { "do": "OBJECTIVE", "target": "S1.DEV", "label": "Simon Says (if predev was not finished)" }
+      ],
+      "TERMINALS:2": [
+        { "do": "OBJECTIVE", "target": "S2.DEV", "label": "Device" },
+        { "do": "OBJECTIVE", "target": "S2.L1", "label": "Lever" },
+        { "do": "INFO", "label": "Early enter S3 (ee3)" }
+      ],
+      "TERMINALS:3": [
+        { "do": "OBJECTIVE", "target": "S3.T2", "label": "Terminal 2" },
+        { "do": "OBJECTIVE", "target": "S3.DEV", "label": "Arrow Align device" }
+      ],
+      "TERMINALS:4": [
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
+        { "do": "OBJECTIVE", "target": "S4.T4", "label": "Terminal 4" },
+        { "do": "OBJECTIVE", "target": "S4.L1", "label": "Lever" },
+        { "do": "OBJECTIVE", "target": "S4.L2", "label": "Lever" },
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" }
+      ],
+      "GOLDOR_CORE": [ { "do": "INFO", "label": "Stay behind the party, heal" } ],
+      "NECRON": [ { "do": "INFO", "label": "M7: dig a 3x3 hole in the centre (instamid), then DPS" } ],
+      "WITHER_KING": [ { "do": "SWAP", "item": "Last Breath", "label": "Debuff the spawning dragon (Last Breath)" } ]
+    },
+    "MAGE": {
+      "MAXOR": [ { "do": "INFO", "label": "Take the left crystal (twice), then leap down" } ],
+      "STORM": [
+        { "do": "INFO", "label": "Clear snipers" },
+        { "do": "GOTO", "pos": [46, 169, 41], "radius": 4, "label": "Lure Storm under the green pillar" },
+        { "do": "GOTO", "pos": [46, 169, 65], "radius": 4, "label": "Lure Storm under the yellow pillar" },
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" }
+      ],
+      "TERMINALS:1": [
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" },
+        { "do": "OBJECTIVE", "target": "S1.T4", "label": "Terminal 4" },
+        { "do": "OBJECTIVE", "target": "S1.T3", "label": "Terminal 3" }
+      ],
+      "TERMINALS:2": [
+        { "do": "LEAP", "leapTo": "ARCHER", "label": "Leap to Archer" },
+        { "do": "OBJECTIVE", "target": "S2.T2", "label": "Terminal 2" },
+        { "do": "INFO", "label": "Head to the core and wait outside the gate" }
+      ],
+      "TERMINALS:3": [ { "do": "INFO", "label": "Wait at the core" } ],
+      "TERMINALS:4": [ { "do": "INFO", "label": "Enter the core after everyone's first leap" } ],
+      "GOLDOR_CORE": [
+        { "do": "SWAP", "item": "Bonzo / Spirit Mask", "label": "Death-saves on: Bonzo, Spirit, Phoenix" },
+        { "do": "INFO", "label": "Beam Goldor (LCM), no melee" }
+      ],
+      "NECRON": [ { "do": "INFO", "label": "DPS Necron" } ],
+      "WITHER_KING": [ { "do": "INFO", "label": "Berserk team dragons; Ice Spray on spawn" } ]
+    },
+    "TANK": {
+      "MAXOR": [
+        { "do": "INFO", "label": "Take aggro under Maxor, drag him into the laser" },
+        { "do": "SWAP", "item": "Bonzo Mask", "label": "Put on Bonzo Mask" }
+      ],
+      "STORM": [
+        { "do": "INFO", "label": "Clear the yellow pad" },
+        { "do": "GOTO", "pos": [46, 169, 65], "radius": 12, "label": "Yellow pad: lower the yellow pillar on Storm" },
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" }
+      ],
+      "TERMINALS:1": [
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" },
+        { "do": "OBJECTIVE", "target": "S1.T2", "label": "Terminal 2" },
+        { "do": "OBJECTIVE", "target": "S1.T1", "label": "Terminal 1" }
+      ],
+      "TERMINALS:2": [
+        { "do": "OBJECTIVE", "target": "S2.T1", "label": "Terminal 1" },
+        { "do": "LEAP", "leapTo": "BERSERK", "label": "Leap to Berserk" }
+      ],
+      "TERMINALS:3": [
+        { "do": "LEAP", "leapTo": "HEALER", "label": "Leap to Healer" },
+        { "do": "OBJECTIVE", "target": "S3.T1", "label": "Terminal 1" }
+      ],
+      "TERMINALS:4": [
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
+        { "do": "OBJECTIVE", "target": "S4.T1", "label": "Terminal 1" },
+        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" }
+      ],
+      "GOLDOR_CORE": [ { "do": "INFO", "label": "Stay close to Goldor, keep aggro" } ],
+      "NECRON": [ { "do": "INFO", "label": "Take Necron's aggro" } ],
+      "WITHER_KING": [ { "do": "SWAP", "item": "Last Breath", "label": "Debuff the spawning dragon (Last Breath)" } ]
+    }
+  }
+}

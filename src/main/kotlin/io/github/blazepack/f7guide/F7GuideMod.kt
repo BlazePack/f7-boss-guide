@@ -44,6 +44,7 @@ object F7GuideMod : ClientModInitializer {
     override fun onInitializeClient() {
         config = Config.load()
         objectives = WorldReader.loadObjectives()
+        Guidance.init()
         applyOverrides()
 
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
@@ -60,9 +61,10 @@ object F7GuideMod : ClientModInitializer {
 
         HudElementRegistry.attachElementBefore(
             VanillaHudElements.SLEEP,
-            Identifier.fromNamespaceAndPath(MOD_ID, "debug_hud"),
-            DebugHud::render,
+            Identifier.fromNamespaceAndPath(MOD_ID, "guide_hud"),
+            GuideHud::render,
         )
+        WorldRenderer.register()
 
         Commands.register()
         logger.info("F7 Boss Guide loaded ({} objectives)", objectives.all.size)
@@ -84,6 +86,7 @@ object F7GuideMod : ClientModInitializer {
 
     private fun onBossEvent(event: BossEvent) {
         logger.info("[boss] {} (phase={}, section={})", event, tracker.phase, tracker.section)
+        Guidance.onBossEvent(event)
         if (event is BossEvent.PhaseChanged && event.to == Phase.DONE && Recorder.active) {
             mc.execute { Recorder.stop()?.let { logger.info("Saved recording {}", it) } }
         }
@@ -103,6 +106,8 @@ object F7GuideMod : ClientModInitializer {
             tracker.necronTimer.stop()
         }
 
+        Guidance.tick()
+
         if (clientTick % 20 == 0L) {
             context.updateScoreboard(WorldReader.sidebarLines())
             context.updateTabList(WorldReader.tabLines())
@@ -115,6 +120,7 @@ object F7GuideMod : ClientModInitializer {
 
     fun resetRun() {
         tracker.reset()
+        Guidance.reset()
     }
 
     fun forcePhase(phase: Phase, section: Int) {

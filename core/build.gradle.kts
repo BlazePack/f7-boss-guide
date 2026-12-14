@@ -9,6 +9,9 @@ repositories {
 }
 
 dependencies {
+    // Minecraft ships Gson at runtime, so the core only compiles against it.
+    compileOnly("com.google.code.gson:gson:2.11.0")
+    testImplementation("com.google.code.gson:gson:2.11.0")
     testImplementation(kotlin("test"))
     testImplementation(platform("org.junit:junit-bom:5.10.1"))
     // Gradle 9 no longer ships the JUnit launcher.

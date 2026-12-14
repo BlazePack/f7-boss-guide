@@ -106,7 +106,8 @@ class BossTracker(var masterMode: Boolean = false) {
     }
 
     private fun onObjective(match: MatchResult, events: MutableList<BossEvent>) {
-        if (phase != Phase.TERMINALS) return
+        // Predev (healer doing the S1 device during Storm) counts too.
+        if (phase != Phase.TERMINALS && phase != Phase.STORM) return
         val groups = match.groups
         val kind = when {
             groups["c"] != null -> ObjectiveKind.DEVICE
@@ -121,7 +122,7 @@ class BossTracker(var masterMode: Boolean = false) {
 
         // A full count means the section is finished; the next section starts right away
         // (its gate still has to be broken before you can walk through).
-        if (done == total && section < 4) startSection(section + 1, events)
+        if (phase == Phase.TERMINALS && done == total && section < 4) startSection(section + 1, events)
     }
 
     private fun startSection(n: Int, events: MutableList<BossEvent>) {

@@ -80,7 +80,7 @@ class BossTrackerTest {
     }
 
     @Test
-    fun `objective lines outside terminals do nothing`() {
+    fun `objective lines outside terminals and storm do nothing`() {
         val t = BossTracker()
         assertTrue(t.onChat("Bob activated a terminal! (1/7)", 0).isEmpty())
     }

@@ -79,6 +79,24 @@ object Commands {
                     .then(literal("hud")
                         .then(literal("on").executes { setHud(it, true) })
                         .then(literal("off").executes { setHud(it, false) }))
+                    .then(literal("guide")
+                        .then(literal("on").executes { toggle(it, "Guide", true) { v -> F7GuideMod.config.guide = v } })
+                        .then(literal("off").executes { toggle(it, "Guide", false) { v -> F7GuideMod.config.guide = v } }))
+                    .then(literal("line")
+                        .then(literal("on").executes { toggle(it, "Line to target", true) { v -> F7GuideMod.config.lineToTarget = v } })
+                        .then(literal("off").executes { toggle(it, "Line to target", false) { v -> F7GuideMod.config.lineToTarget = v } }))
+                    .then(literal("upcoming")
+                        .then(literal("on").executes { toggle(it, "Upcoming boxes", true) { v -> F7GuideMod.config.showUpcoming = v } })
+                        .then(literal("off").executes { toggle(it, "Upcoming boxes", false) { v -> F7GuideMod.config.showUpcoming = v } }))
+                    .then(literal("alerts")
+                        .then(literal("on").executes { toggle(it, "Alerts", true) { v -> F7GuideMod.config.alerts = v } })
+                        .then(literal("off").executes { toggle(it, "Alerts", false) { v -> F7GuideMod.config.alerts = v } }))
+                    .then(literal("skip").executes {
+                        val step = Guidance.skipCurrent()
+                        it.reply(if (step != null) "Skipped: ${step.label}" else "No current step.")
+                    })
+                    .then(literal("strat")
+                        .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )
         }
     }
@@ -116,6 +134,12 @@ object Commands {
         F7GuideMod.config.recordRuns = on
         F7GuideMod.config.save()
         return ctx.reply("Auto recording ${if (on) "on: every boss run is saved" else "off"}.")
+    }
+
+    private fun toggle(ctx: CommandContext<FabricClientCommandSource>, name: String, on: Boolean, set: (Boolean) -> Unit): Int {
+        set(on)
+        F7GuideMod.config.save()
+        return ctx.reply("$name ${if (on) "on" else "off"}.")
     }
 
     private fun setHud(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {
