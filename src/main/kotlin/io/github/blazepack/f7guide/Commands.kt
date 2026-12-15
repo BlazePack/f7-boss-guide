@@ -131,18 +131,6 @@ object Commands {
                                 b.buildFuture()
                             }
                             .executes { openGear(it, StringArgumentType.getString(it, "class")) }))
-                    .then(literal("apikey")
-                        .then(literal("clear").executes {
-                            F7GuideMod.config.apiKey = null
-                            F7GuideMod.config.save()
-                            it.reply("API key removed.")
-                        })
-                        .then(argument("key", StringArgumentType.word()).executes {
-                            F7GuideMod.config.apiKey = StringArgumentType.getString(it, "key").trim()
-                            F7GuideMod.config.save()
-                            ProfileApi.refresh(maxAgeMs = 0, tell = true)
-                            it.reply("API key saved. Reading your profile...")
-                        }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )

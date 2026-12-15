@@ -23,8 +23,10 @@ import java.util.UUID
  * Reads your whole SkyBlock profile from the Hypixel API, the way profile viewers do: every
  * container (wardrobe, ender chest, backpacks, accessory bag...), pets, Catacombs and Magical Power.
  *
- * For now it calls api.hypixel.net with a key from config (`/f7guide apikey <key>`). Later
- * `apiUrl` will point at the mod's own proxy, which holds a production key, so players need none.
+ * Hypixel's API policy doesn't let public mods ask players for keys, so released builds will call
+ * the mod's own proxy at `apiUrl` (it holds the production key). Until that exists, the developer
+ * can test with their own development key in config/f7guide.json (`apiKey`); players are never
+ * asked for one.
  * Read-only: one GET request, nothing is sent to the Minecraft server.
  */
 object ProfileApi {
@@ -52,7 +54,7 @@ object ProfileApi {
         if (state == State.OK && System.currentTimeMillis() - loadedAt < maxAgeMs) return
         if (!configured()) {
             state = State.ERROR
-            message = "No API key set. Use /f7guide apikey <key>"
+            message = "Profile API isn't set up yet (the mod's server is coming)"
             if (tell) say(message, false)
             return
         }

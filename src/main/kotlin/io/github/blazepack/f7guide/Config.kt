@@ -40,8 +40,8 @@ class Config {
     var favoriteClass: String? = null
 
     /**
-     * Hypixel API key for reading your profile (a development key from developer.hypixel.net, for
-     * testing). Kept only in this file; don't share it. Not needed once apiUrl points at a proxy.
+     * Developer testing only: the mod author's own Hypixel development key. Hypixel's policy forbids
+     * public mods asking players for keys, so players leave this empty and use the proxy (apiUrl).
      */
     var apiKey: String? = null
 
