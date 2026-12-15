@@ -107,12 +107,15 @@ object ItemScanner {
     }
 
     /**
-     * Replace everything with what the profile API returned (see [ProfileApi]). Menu scans are
-     * dropped too, so items you sold don't linger; the inventory comes back on the next tick.
+     * Take in what the profile API returned (see [ProfileApi]). Menu scans of the same kinds are
+     * dropped, so items you sold don't linger.
      */
     fun putApi(byLabel: Map<String, List<ItemRecord>>, stats: Map<String, Int>) {
         val now = System.currentTimeMillis()
-        cache.scans.clear()
+        // Replace old API data, and menu scans of the kinds the API just sent. Kinds the API
+        // didn't send (e.g. Inventory API off) keep whatever the menus showed.
+        val sent = byLabel.keys.mapNotNull { Source.forLabel(it)?.name }.toSet()
+        cache.scans.entries.removeIf { it.key.startsWith("api:") || it.value.source in sent }
         for ((label, items) in byLabel) {
             val source = Source.forLabel(label) ?: continue
             cache.scans["api:$label"] = Scan(source.name, "Profile API", now, items)
