@@ -36,7 +36,12 @@ data class Goal(val tier: Tier?, val met: Boolean)
 
 data class SectionResult(val section: GearSection, val entries: List<EntryResult>)
 
-data class LoadoutResult(val loadout: Loadout, val entries: List<EntryResult>)
+data class LoadoutResult(
+    val loadout: Loadout,
+    val entries: List<EntryResult>,
+    /** The player's loadout that matches this one best; null = none read yet (entries then judge any owned item). */
+    val mine: PlayerLoadout? = null,
+)
 
 data class GearReport(
     val sheet: GearSheet,
@@ -56,7 +61,11 @@ object GearEvaluator {
     fun evaluate(sheet: GearSheet, gear: PlayerGear): GearReport = GearReport(
         sheet = sheet,
         sections = sheet.sections.map { s -> SectionResult(s, s.entries.map { evaluate(sheet, it, gear) }) },
-        loadouts = sheet.loadouts.map { l -> LoadoutResult(l, l.entries.map { evaluate(sheet, it, gear) }) },
+        loadouts = sheet.loadouts.map { l ->
+            if (gear.loadouts.isEmpty()) LoadoutResult(l, l.entries.map { evaluate(sheet, it, gear) })
+            else gear.loadouts.map { matchLoadout(sheet, l, it, gear) }
+                .maxWith(compareBy<LoadoutResult>({ r -> r.entries.count { it.complete } }, { r -> r.entries.count { it.owned } }))
+        },
     )
 
     fun evaluate(sheet: GearSheet, entry: GearEntry, gear: PlayerGear): EntryResult = when (entry.kind) {
@@ -80,6 +89,30 @@ object GearEvaluator {
             EntryResult(entry, match, top > 0, emptyList(), top, met, stepGoals(entry, met))
         }
         EntryKind.INFO -> EntryResult(entry, null, false, emptyList(), null, emptyList(), emptyList())
+    }
+
+    /**
+     * Judge a recommended loadout against one of the player's: each piece is looked up by its name
+     * among the items we've seen (that gives its stars, reforge and so on).
+     */
+    fun matchLoadout(sheet: GearSheet, rec: Loadout, mine: PlayerLoadout, gear: PlayerGear): LoadoutResult {
+        val entries = rec.entries.map { entry ->
+            val text = entry.slot?.let { mine.slots[it] }
+            when {
+                entry.kind == EntryKind.INFO -> evaluate(sheet, entry, gear)
+                text == null -> evaluate(sheet, entry, gear.copy(items = emptyList()))
+                entry.kind == EntryKind.PET -> {
+                    val want = LoadoutParser.clean(text)
+                    val pets = gear.items.filter { it.pet != null && LoadoutParser.clean(it.name) == want }
+                    evaluate(sheet, entry, gear.copy(items = pets.ifEmpty { listOfNotNull(LoadoutParser.petFromText(text)) }))
+                }
+                else -> {
+                    val want = LoadoutParser.clean(text)
+                    evaluate(sheet, entry, gear.copy(items = gear.items.filter { it.pet == null && LoadoutParser.clean(it.name) == want }))
+                }
+            }
+        }
+        return LoadoutResult(rec, entries, mine)
     }
 
     private fun stepGoals(entry: GearEntry, met: List<Boolean>): List<Goal> =

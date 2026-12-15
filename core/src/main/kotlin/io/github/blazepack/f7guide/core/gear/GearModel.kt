@@ -118,7 +118,12 @@ data class PlayerGear(
     val stats: Map<String, Int>,
     /** Manual entries: entry key -> how many steps the player ticked (1 = done for plain ones). */
     val manual: Map<String, Int>,
+    /** The player's own loadouts, read from the /loadout menu. */
+    val loadouts: List<PlayerLoadout> = emptyList(),
 )
+
+/** One of the player's loadouts as its tooltip in /loadout lists it: slot ("Helmet", "Pet", "Power Stone"...) -> text. */
+data class PlayerLoadout(val name: String, val slots: Map<String, String>)
 
 object Stats {
     const val CATACOMBS = "CATACOMBS"

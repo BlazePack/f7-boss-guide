@@ -7,6 +7,8 @@ import io.github.blazepack.f7guide.F7GuideMod
 import io.github.blazepack.f7guide.WorldReader
 import io.github.blazepack.f7guide.core.gear.ItemParser
 import io.github.blazepack.f7guide.core.gear.ItemRecord
+import io.github.blazepack.f7guide.core.gear.LoadoutParser
+import io.github.blazepack.f7guide.core.gear.PlayerLoadout
 import io.github.blazepack.f7guide.core.gear.PlayerGear
 import io.github.blazepack.f7guide.core.gear.Stats
 import net.fabricmc.loader.api.FabricLoader
@@ -33,7 +35,8 @@ object ItemScanner {
     enum class Source(val label: String, val hint: String, val title: Regex?) {
         INVENTORY("Inventory", "always read", null),
         ARMOR("Worn armor", "always read", null),
-        WARDROBE("Wardrobe", "open your Wardrobe (every page)", Regex("""(Armor|Equipment) Sets|^Wardrobe""")),
+        LOADOUTS("Loadouts", "open /loadout (every page); the API doesn't send loadouts", Regex("""^(\(\d+/\d+\)\s*)?Loadouts""")),
+        WARDROBE("Wardrobe", "open /wardrobe and /eq (every page); the API doesn't send it", Regex("""(Armor|Equipment) Sets|^Wardrobe""")),
         EQUIPMENT("Equipment", "open Your Equipment and Stats", Regex("""Your Equipment""")),
         ACCESSORIES("Accessory Bag", "open your Accessory Bag (every page)", Regex("""^Accessory Bag""")),
         PETS("Pets", "open /pets (every page)", Regex("""^(\(\d+/\d+\)\s*)?Pets""")),
@@ -55,6 +58,8 @@ object ItemScanner {
     class Cache {
         var scans: MutableMap<String, Scan> = linkedMapOf()
         var stats: MutableMap<String, Int> = mutableMapOf()
+        /** The player's loadouts by name, from the /loadout menu. */
+        var loadouts: MutableMap<String, PlayerLoadout> = linkedMapOf()
     }
 
     private val gson = GsonBuilder().setPrettyPrinting().create()
@@ -85,6 +90,8 @@ object ItemScanner {
         if (cache.scans == null) cache.scans = linkedMapOf()
         @Suppress("SENSELESS_COMPARISON")
         if (cache.stats == null) cache.stats = mutableMapOf()
+        @Suppress("SENSELESS_COMPARISON")
+        if (cache.loadouts == null) cache.loadouts = linkedMapOf()
         revision++
     }
 
@@ -126,7 +133,7 @@ object ItemScanner {
         save()
     }
 
-    fun gear(manual: Map<String, Int>) = PlayerGear(cache.scans.values.flatMap { it.items }, cache.stats, manual)
+    fun gear(manual: Map<String, Int>) = PlayerGear(cache.scans.values.flatMap { it.items }, cache.stats, manual, cache.loadouts.values.toList())
 
     /** When each kind of storage was last seen (null = never). */
     /** How many SkyBlock items we hold for this source, and whether any came from the API. */
@@ -155,6 +162,7 @@ object ItemScanner {
             // Only your own menus: a profile viewer of someone else would show their numbers.
             if (title.startsWith("Accessory Bag") || title.startsWith("Your Equipment")) readMagicalPower(stacks.flatMap { lore(it) })
             val source = Source.forTitle(title)
+            if (source == Source.LOADOUTS) readLoadouts(screen.menu.slots.filter { it.container !is Inventory }.map { it.item })
             // Menus fill in a few ticks after they open; wait until something with a SkyBlock id shows up.
             if (source != null) put("menu:$title", source, title, stacks, onlyIfAny = true)
         }
@@ -183,6 +191,17 @@ object ItemScanner {
 
     private fun lore(stack: ItemStack): List<String> =
         if (stack.isEmpty) emptyList() else stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).styledLines().map { strip(it.string) }
+
+    private fun readLoadouts(stacks: List<ItemStack>) {
+        for (stack in stacks) {
+            if (stack.isEmpty) continue
+            val l = LoadoutParser.parse(strip(stack.hoverName.string), lore(stack)) ?: continue
+            if (cache.loadouts[l.name] == l) continue
+            cache.loadouts[l.name] = l
+            dirty = true
+            revision++
+        }
+    }
 
     private fun readMagicalPower(lines: List<String>) {
         for (line in lines) {

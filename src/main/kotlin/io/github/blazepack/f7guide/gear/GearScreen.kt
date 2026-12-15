@@ -860,7 +860,7 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
             f.textCentered("No loadouts for this class yet.", x + w / 2, y0 + 30, DIM)
             return y0 + 60
         }
-        val heights = ls.map { 32 + it.entries.size * 13 + 6 }
+        val heights = ls.map { 44 + it.entries.size * 13 + 6 }
         var end = masonry(x, y0, w, heights) { i, cx, cy, cw ->
             val l = ls[i]
             val h = heights[i]
@@ -876,7 +876,16 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
             f.rect(cx + cw - pw - 8, cy + 6, cx + cw - 8, cy + 18, alpha(if (done == real.size) GOOD else WHITE, 0x1C), 6f)
             f.text(count, cx + cw - pw - 3, cy + 8, if (done == real.size) GOOD else DIM)
 
-            var ly = cy + 30
+            // Which of your own loadouts this is compared with
+            val mine = l.mine
+            val sub = if (mine != null) "vs your loadout \"${mine.name}\"" else "Open /loadout to compare your own"
+            f.text(f.ellipsize(sub, cw - 20), cx + 10, cy + 24, if (mine != null) DIM else FAINT)
+            if (f.hover(cx, cy + 22, cx + cw, cy + 34)) {
+                tip = if (mine != null) listOf("Compared with your \"${mine.name}\" loadout", "§7Your loadout that matches this one best.", "§8Pieces are matched by name with items the mod has seen.")
+                else listOf("Your loadouts", "§7Open /loadout (every page) so the mod can read them.", "§8Until then, lines tick off if you own the item anywhere.")
+            }
+
+            var ly = cy + 42
             var lastGroup = ""
             val slotW = 62
             for (r in l.entries) {
@@ -898,8 +907,12 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
                 }
                 f.text(f.ellipsize(slotLabel, slotW - 4), cx + 20, ly, FAINT)
                 f.text(f.ellipsize(r.entry.label, cw - 30 - slotW), cx + 20 + slotW, ly, if (info) sc else TEXT)
+                val yours = mine?.slots?.get(slot)
+                if (info && yours != null && r.entry.label != "None" && f.hover(cx, ly - 2, cx + cw, ly + 11)) {
+                    tip = listOf(r.entry.label, "§7Yours: $yours")
+                }
                 if (!info && f.hover(cx, ly - 2, cx + cw, ly + 11)) {
-                    tip = entryTip(r) + r.checks.map { c ->
+                    tip = entryTip(r) + listOfNotNull(yours?.let { "§7In your loadout: §f$it" }) + r.checks.map { c ->
                         (if (c.fullyMet) "§a✔ " else "§c✖ ") + c.check.label + (c.check.steps.lastOrNull()?.label?.let { " $it" } ?: "")
                     }
                 }
