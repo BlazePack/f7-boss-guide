@@ -45,6 +45,7 @@ object ItemScanner {
 
         companion object {
             fun forTitle(title: String): Source? = entries.firstOrNull { it.title?.containsMatchIn(title) == true }
+            fun forLabel(label: String): Source? = entries.firstOrNull { it.label == label }
         }
     }
 
@@ -100,6 +101,23 @@ object ItemScanner {
 
     fun clear() {
         cache = Cache()
+        dirty = true
+        revision++
+        save()
+    }
+
+    /**
+     * Replace everything with what the profile API returned (see [ProfileApi]). Menu scans are
+     * dropped too, so items you sold don't linger; the inventory comes back on the next tick.
+     */
+    fun putApi(byLabel: Map<String, List<ItemRecord>>, stats: Map<String, Int>) {
+        val now = System.currentTimeMillis()
+        cache.scans.clear()
+        for ((label, items) in byLabel) {
+            val source = Source.forLabel(label) ?: continue
+            cache.scans["api:$label"] = Scan(source.name, "Profile API", now, items)
+        }
+        cache.stats.putAll(stats)
         dirty = true
         revision++
         save()

@@ -39,6 +39,15 @@ class Config {
     /** Class the gear checker opens on, e.g. "HEALER". Null = the class you play (or Healer). */
     var favoriteClass: String? = null
 
+    /**
+     * Hypixel API key for reading your profile (a development key from developer.hypixel.net, for
+     * testing). Kept only in this file; don't share it. Not needed once apiUrl points at a proxy.
+     */
+    var apiKey: String? = null
+
+    /** Where profile requests go. api.hypixel.net needs apiKey; the mod's own proxy will not. */
+    var apiUrl: String = "https://api.hypixel.net/v2/"
+
     /** Gear checker lines you tick by hand ("HEALER:beacon" -> steps ticked). */
     var gearTicks: MutableMap<String, Int> = mutableMapOf()
 

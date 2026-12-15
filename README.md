@@ -19,7 +19,9 @@ Status: **Milestone 2** (first guide). For your class, the mod shows your curren
 - Pick a class on the left (or ↑/↓). Click its ☆, or "Set favorite" next to the class name, to make it your **favorite**: the checker opens on it from then on. You can still look at the other classes without changing your favorite. (`/f7guide gear mage` opens a class directly.)
 - Every upgrade is a chip coloured by tier: 🟢 starter, 🟡 major, 🟠 minor, 🔴 max tangible damage, ⚫ exorbitant. Filled = you have it. Hover any chip or line for details. Click a tier card at the top to see only that tier, or flip "Missing only" to hide what's done. Tabs: Gear, Loadouts, Pet Rules (keys 1, 2, 3).
 - Things that can't be read from items (beacon, attributes, enrichments) are ticked by clicking the card, or the level chip for ones with levels.
-- **How it knows what you have:** it reads your inventory and armor all the time, and remembers the contents of storage menus when *you* open them: Wardrobe, Your Equipment and Stats, Accessory Bag, Pets, Ender Chest, Backpacks, Quiver, Personal Vault. The "SEEN" list on the left shows which ones it has seen. Magical Power comes from the Accessory Bag; Catacombs level from the tab list's Dungeons widget. Remembered items are kept in `config/f7guide-items.json`; `/f7guide gear forget` clears them.
+- **How it knows what you have:** like profile viewers (SkyCrypt, NEU's `/pv`), it reads your whole profile from the Hypixel API: inventory, armor, equipment, wardrobe, accessory bag, ender chest, backpacks, vault, quiver, pets, Catacombs level and Magical Power. Turn on **Inventory API** in SkyBlock (SkyBlock Menu → Settings → API Settings), or the containers come back empty. Hypixel only saves your profile every few minutes, so very recent changes can lag; the inventory and armor you're holding are also read live, and storage menus you open are remembered as a fallback. The "API" line at the bottom left shows the status; click it to reload.
+- **API key (for now):** until the mod has its own server, the API needs a key. Make a development key at [developer.hypixel.net](https://developer.hypixel.net/dashboard) and run `/f7guide apikey <key>`. It's stored only in `config/f7guide.json` (don't share that file) and expires after 3 days. `apiUrl` in the same file says where requests go.
+- Remembered items are kept in `config/f7guide-items.json`; `/f7guide gear forget` clears them.
 - Only Healer has a list so far. The other classes show "coming soon".
 
 ### Editing a class list
@@ -79,7 +81,9 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide strat reload` | Reload `config/f7guide-strat.json` |
 | `/f7guide gear` | Open the M7 gear checker (`/f7guide gear healer` for a class) |
 | `/f7guide gear reload` | Reload the class lists (picks up `config/f7guide/gear/*.json`) |
+| `/f7guide gear refresh` | Reload your profile from the Hypixel API |
 | `/f7guide gear forget` | Forget every remembered item |
+| `/f7guide apikey <key>` / `clear` | Set or remove your Hypixel API key (see the gear checker section) |
 | `/f7guide dungeonhud on\|off` | Show or hide the in-dungeon card with your floor and selected class (on by default) |
 | `/f7guide update` | Download the newest release and switch to it in game, no restart (see below) |
 | `/f7guide update check` | Only say whether a newer version is out |

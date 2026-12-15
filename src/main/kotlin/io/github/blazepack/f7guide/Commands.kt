@@ -9,6 +9,7 @@ import io.github.blazepack.f7guide.core.RecordEntry
 import io.github.blazepack.f7guide.gear.GearScreen
 import io.github.blazepack.f7guide.gear.GearSheets
 import io.github.blazepack.f7guide.gear.ItemScanner
+import io.github.blazepack.f7guide.gear.ProfileApi
 import com.mojang.brigadier.CommandDispatcher
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
@@ -116,6 +117,10 @@ object Commands {
                     .then(literal("gear")
                         .executes { openGear(it, null) }
                         .then(literal("reload").executes { it.reply("Loaded ${GearSheets.reload()} gear lists.") })
+                        .then(literal("refresh").executes {
+                            ProfileApi.refresh(maxAgeMs = 0, tell = true)
+                            it.reply("Reading your profile from the Hypixel API...")
+                        })
                         .then(literal("forget").executes {
                             ItemScanner.clear()
                             it.reply("Forgot every scanned item. Open your menus again to rescan.")
@@ -126,6 +131,18 @@ object Commands {
                                 b.buildFuture()
                             }
                             .executes { openGear(it, StringArgumentType.getString(it, "class")) }))
+                    .then(literal("apikey")
+                        .then(literal("clear").executes {
+                            F7GuideMod.config.apiKey = null
+                            F7GuideMod.config.save()
+                            it.reply("API key removed.")
+                        })
+                        .then(argument("key", StringArgumentType.word()).executes {
+                            F7GuideMod.config.apiKey = StringArgumentType.getString(it, "key").trim()
+                            F7GuideMod.config.save()
+                            ProfileApi.refresh(maxAgeMs = 0, tell = true)
+                            it.reply("API key saved. Reading your profile...")
+                        }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )

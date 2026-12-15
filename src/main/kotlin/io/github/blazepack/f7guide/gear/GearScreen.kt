@@ -45,6 +45,7 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
 
     companion object {
         fun open(clazz: DungeonClass?) {
+            if (ProfileApi.configured()) ProfileApi.refresh()
             F7GuideMod.mc.setScreenAndShow(GearScreen(clazz ?: favorite() ?: DungeonClass.HEALER))
         }
 
@@ -337,7 +338,7 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
         y += 12
         val now = System.currentTimeMillis()
         for (s in sources) {
-            if (y + 10 > bottom - 26) break
+            if (y + 10 > bottom - 40) break
             val seen = ItemScanner.lastSeen(s)
             f.circle(px + 17, y + 4, 2.5f, if (seen != null) GOOD else alpha(FAINT, 0x90))
             f.text(f.ellipsize(s.label, SIDEBAR_W - 34), px + 25, y, if (seen != null) DIM else FAINT)
@@ -346,6 +347,23 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
                 else listOf(s.label, "§cNot seen yet.", "§7To scan it: ${s.hint}.")
             }
             y += 11
+        }
+
+        // Profile API status: click to reload
+        run {
+            val ay = bottom - 34
+            val (dot, label) = when (ProfileApi.state) {
+                ProfileApi.State.OK -> GOOD to "API: ${ago(now - ProfileApi.loadedAt)}"
+                ProfileApi.State.LOADING -> GOLD to "API: loading"
+                ProfileApi.State.ERROR -> 0xFFF87171.toInt() to (if (ProfileApi.configured()) "API: failed" else "API: no key")
+                ProfileApi.State.IDLE -> FAINT to "API: not loaded"
+            }
+            val hovered = f.hover(px + 8, ay - 2, px + SIDEBAR_W - 8, ay + 10)
+            if (hovered) f.rect(px + 8, ay - 2, px + SIDEBAR_W - 8, ay + 10, alpha(TEXT, 0x14), 4f)
+            f.circle(px + 17, ay + 4, 2.5f, dot)
+            f.text(f.ellipsize(label, SIDEBAR_W - 34), px + 25, ay, if (hovered) TEXT else DIM)
+            if (hovered) tip = listOf("Hypixel profile API", "§7" + ProfileApi.message, "§8Click to reload.")
+            f.onClick(px + 8, ay - 2, px + SIDEBAR_W - 8, ay + 10) { ProfileApi.refresh(maxAgeMs = 0) }
         }
 
         // Stat pills
@@ -729,7 +747,7 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
                 if (m.stars > 0) out += "§7Stars: §6${m.stars}"
             }
             r.entry.kind == EntryKind.ITEM || r.entry.kind == EntryKind.PET ->
-                out += "§cNot found yet. §7Open the menu it's kept in (see SCANNED on the left)."
+                out += "§cNot found yet. §7Reload the API (bottom left) or open the menu it's kept in."
             else -> {}
         }
         r.entry.note?.let { out += "§8$it" }
