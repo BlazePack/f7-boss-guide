@@ -14,7 +14,7 @@ Status: **Milestone 2** (first guide). For your class, the mod shows your curren
 
 ## M7 gear checker
 
-`/f7guide gear` opens a screen that shows, class by class, the gear, pets, talismans, loadouts and pet rules you need for M7, and ticks off what you already have. It's meant for newer players working out what to buy next.
+`/f7guide` (or `/f7guide gear`) opens a screen that shows, class by class, the gear, pets, talismans, loadouts and pet rules you need for M7, and ticks off what you already have. It's meant for newer players working out what to buy next.
 
 - Pick a class on the left (or ↑/↓). Click its ☆, or "Set favorite" next to the class name, to make it your **favorite**: the checker opens on it from then on. You can still look at the other classes without changing your favorite. (`/f7guide gear mage` opens a class directly.)
 - Every upgrade is a chip coloured by tier: 🟢 starter, 🟡 major, 🟠 minor, 🔴 max tangible damage, ⚫ exorbitant. Filled = you have it. Hover any chip or line for details. Click a tier card at the top to see only that tier, or flip "Missing only" to hide what's done. Tabs: Gear, Loadouts, Pet Rules (keys 1, 2, 3).
@@ -58,7 +58,8 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 
 | Command | What it does |
 | --- | --- |
-| `/f7guide` | Status: active, floor, class, phase, tick source, recording |
+| `/f7guide` | Open the M7 gear checker |
+| `/f7guide status` | Status: active, floor, class, phase, tick source, recording |
 | `/f7guide testmode on` | Run on any server |
 | `/f7guide class mage` (`auto` to undo) | Force your class |
 | `/f7guide floor M7` (`auto` to undo) | Force the floor |
@@ -79,6 +80,7 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide gear` | Open the M7 gear checker (`/f7guide gear healer` for a class) |
 | `/f7guide gear reload` | Reload the class lists (picks up `config/f7guide/gear/*.json`) |
 | `/f7guide gear forget` | Forget every remembered item |
+| `/f7guide dungeonhud on\|off` | Show or hide the in-dungeon card with your floor and selected class (on by default) |
 | `/f7guide update` | Download the newest release and switch to it in game, no restart (see below) |
 | `/f7guide update check` | Only say whether a newer version is out |
 

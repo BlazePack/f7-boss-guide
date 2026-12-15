@@ -29,10 +29,16 @@ class RunContext {
             val line = ChatTriggers.strip(raw).trim()
             FLOOR.find(line)?.let {
                 floor = it.groupValues[1]
+                inDungeon = true
                 return
             }
         }
+        inDungeon = false
     }
+
+    /** The sidebar shows a Catacombs floor right now (you're inside a dungeon). */
+    var inDungeon: Boolean = false
+        private set
 
     /** Feed the tab list lines (colour codes allowed). */
     fun updateTabList(lines: List<String>) {
@@ -46,6 +52,7 @@ class RunContext {
 
     fun reset() {
         floor = null
+        inDungeon = false
         partyClasses.clear()
     }
 

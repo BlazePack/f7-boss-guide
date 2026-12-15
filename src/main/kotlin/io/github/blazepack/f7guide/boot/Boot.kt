@@ -141,9 +141,22 @@ object Boot : ClientModInitializer {
                         .then(literal("check").executes { Updater.check(it.source, quietIfCurrent = false); 1 }))
                     .then(argument("args", StringArgumentType.greedyString())
                         .suggests { ctx, builder ->
+                            // The chat box hands over "/f7guide ...", slash included, with positions counted
+                            // from the slash. Ask the guide's own tree about "f7guide <rest>" and shift its
+                            // suggestions back to where <rest> starts in the chat box.
                             val inner = module?.commands() ?: return@suggests builder.buildFuture()
-                            val input = builder.input
-                            inner.getCompletionSuggestions(inner.parse(input, ctx.source), input.length)
+                            val prefix = "f7guide "
+                            val line = prefix + builder.remaining
+                            val shift = builder.start - prefix.length
+                            inner.getCompletionSuggestions(inner.parse(line, ctx.source), line.length).thenApply { found ->
+                                val out = builder.createOffset(builder.start)
+                                for (s in found.list) {
+                                    val b = builder.createOffset(s.range.start + shift)
+                                    b.suggest(s.text, s.tooltip)
+                                    out.add(b)
+                                }
+                                out.build()
+                            }
                         }
                         .executes { passOn(it, it.input) })
             )

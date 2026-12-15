@@ -33,6 +33,9 @@ class Config {
     /** Title + sound when your next step changes. */
     var alerts: Boolean = true
 
+    /** Floor + class card in the corner while inside F7/M7. */
+    var dungeonHud: Boolean = true
+
     /** Class the gear checker opens on, e.g. "HEALER". Null = the class you play (or Healer). */
     var favoriteClass: String? = null
 

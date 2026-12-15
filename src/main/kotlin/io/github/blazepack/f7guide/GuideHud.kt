@@ -15,11 +15,12 @@ object GuideHud {
 
     fun render(graphics: GuiGraphicsExtractor, delta: DeltaTracker) {
         if (F7GuideMod.config.debugHud) DebugHud.render(graphics, delta)
+        DungeonHud.render(graphics)
         if (!F7GuideMod.active) return
         val view = Guidance.view ?: return
         val font = F7GuideMod.mc.font
         val x = 4
-        var y = if (F7GuideMod.config.debugHud) 90 else 4
+        var y = if (F7GuideMod.config.debugHud) 90 else if (DungeonHud.visible()) 6 + DungeonHud.HEIGHT + 6 else 4
 
         val where = if (view.phase == Phase.TERMINALS) "${view.phase.label} · S${view.section}" else view.phase.label
         graphics.text(font, "F7 Guide · ${view.clazz.name.lowercase().replaceFirstChar { it.uppercase() }} · $where", x, y, GOLD, true)

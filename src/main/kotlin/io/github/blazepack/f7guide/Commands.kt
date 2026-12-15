@@ -36,14 +36,19 @@ object Commands {
         dispatcher = CommandDispatcher<FabricClientCommandSource>().apply {
             register(
                 literal("f7guide")
-                    .executes { it.reply(F7GuideMod.statusText()) }
+                    .executes { openGear(it, null) }
                     .then(literal("status").executes { it.reply(F7GuideMod.statusText()) })
                     .then(literal("testmode")
                         .then(literal("on").executes { setTestMode(it, true) })
                         .then(literal("off").executes { setTestMode(it, false) }))
                     .then(literal("class")
                         .then(literal("auto").executes { setClass(it, null) })
-                        .then(argument("name", StringArgumentType.word()).executes {
+                        .then(argument("name", StringArgumentType.word())
+                            .suggests { _, b ->
+                                listOf("archer", "berserk", "healer", "mage", "tank").filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes {
                             setClass(it, StringArgumentType.getString(it, "name"))
                         }))
                     .then(literal("floor")
@@ -101,6 +106,9 @@ object Commands {
                     .then(literal("alerts")
                         .then(literal("on").executes { toggle(it, "Alerts", true) { v -> F7GuideMod.config.alerts = v } })
                         .then(literal("off").executes { toggle(it, "Alerts", false) { v -> F7GuideMod.config.alerts = v } }))
+                    .then(literal("dungeonhud")
+                        .then(literal("on").executes { toggle(it, "Dungeon card", true) { v -> F7GuideMod.config.dungeonHud = v } })
+                        .then(literal("off").executes { toggle(it, "Dungeon card", false) { v -> F7GuideMod.config.dungeonHud = v } }))
                     .then(literal("skip").executes {
                         val step = Guidance.skipCurrent()
                         it.reply(if (step != null) "Skipped: ${step.label}" else "No current step.")
@@ -112,9 +120,12 @@ object Commands {
                             ItemScanner.clear()
                             it.reply("Forgot every scanned item. Open your menus again to rescan.")
                         })
-                        .then(argument("class", StringArgumentType.word()).executes {
-                            openGear(it, StringArgumentType.getString(it, "class"))
-                        }))
+                        .then(argument("class", StringArgumentType.word())
+                            .suggests { _, b ->
+                                GearSheets.classes.map { c -> c.name.lowercase() }.filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes { openGear(it, StringArgumentType.getString(it, "class")) }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )
