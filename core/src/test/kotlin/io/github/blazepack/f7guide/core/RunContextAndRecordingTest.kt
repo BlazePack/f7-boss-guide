@@ -80,4 +80,16 @@ class RunContextAndRecordingTest {
         )
         assertEquals("S1.DEV", table.nearest(109.0, 121.0, 90.0)!!.id)
     }
+
+    @Test
+    fun `class from ranked tab lines and from the sidebar`() {
+        val ctx = RunContext()
+        ctx.updateTabList(listOf("§8[§r420§8] §b[MVP§c+§b] §bBlazePack §6♲ §7(§bHealer XLII§7)"))
+        kotlin.test.assertEquals(DungeonClass.HEALER, ctx.classOf("BlazePack"))
+        val ctx2 = RunContext()
+        ctx2.updateScoreboard(listOf("The Catacombs (F7)", "§e[H] §bchromheart §7[Lv35]", "[M] Other 1,234❤"))
+        kotlin.test.assertEquals(DungeonClass.HEALER, ctx2.classOf("chromheart"))
+        kotlin.test.assertEquals(DungeonClass.MAGE, ctx2.classOf("Other"))
+        kotlin.test.assertTrue(ctx2.inDungeon)
+    }
 }

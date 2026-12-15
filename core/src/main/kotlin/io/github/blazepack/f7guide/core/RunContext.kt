@@ -25,15 +25,20 @@ class RunContext {
 
     /** Feed the sidebar lines (colour codes allowed). */
     fun updateScoreboard(lines: List<String>) {
+        var found = false
         for (raw in lines) {
             val line = ChatTriggers.strip(raw).trim()
             FLOOR.find(line)?.let {
                 floor = it.groupValues[1]
-                inDungeon = true
-                return
+                found = true
+            }
+            // Party lines show each player's class letter; the tab list may be slower or hidden.
+            ChatTriggers.SIDEBAR_PLAYER.find(line)?.let { m ->
+                val clazz = LETTERS[m.groupValues[1]] ?: return@let
+                partyClasses.putIfAbsent(m.groupValues[2], clazz)
             }
         }
-        inDungeon = false
+        inDungeon = found
     }
 
     /** The sidebar shows a Catacombs floor right now (you're inside a dungeon). */
@@ -57,6 +62,10 @@ class RunContext {
     }
 
     companion object {
+        private val LETTERS = mapOf(
+            "M" to DungeonClass.MAGE, "B" to DungeonClass.BERSERK, "A" to DungeonClass.ARCHER,
+            "H" to DungeonClass.HEALER, "T" to DungeonClass.TANK,
+        )
         val FLOOR = Regex("""The Catacombs \((\w+)\)$""")
     }
 }

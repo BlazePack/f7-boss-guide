@@ -22,8 +22,15 @@ object ChatTriggers {
     val WITHER_KING_START = Regex("""^\[BOSS] Wither[ -]King: You\.\.\. again\?$""")
     val DRAGON_KILLED = Regex("""^\[BOSS] Wither[ -]King: (Oh, this one hurts!|I have more of those\.|My soul is disposable\.)$""")
 
-    /** Tab list entry, e.g. "[420] BlazePack (Mage L)". Group 2 = name, group 3 = class. */
-    val TAB_PLAYER = Regex("""^\[(\d+)] (?:\[\w+] )*(\w+) .*?\((\w+)(?: (\w+))*\)$""")
+    /**
+     * Tab list entry, e.g. "[420] BlazePack (Mage L)" or "[420] [MVP+] BlazePack ♲ (Healer XLII)".
+     * Group 2 = name, group 3 = class. Ranks may hold any characters ([MVP++]), and an emblem or
+     * other text may sit between the name and the class.
+     */
+    val TAB_PLAYER = Regex("""^\[(\d+)]\s+(?:\[[^\]]*]\s+)*(\w{1,16})\b[^(]*\((\w+)(?:\s[^)]*)?\)""")
+
+    /** Sidebar party line in a dungeon, e.g. "[H] BlazePack [Lv35]" or "[M] Name 1,234❤". Group 1 = class letter. */
+    val SIDEBAR_PLAYER = Regex("""^\[([MBAHT])]\s+(\w{1,16})\b""")
 
     private val COLOR_CODE = Regex("§.")
     fun strip(text: String): String = text.replace(COLOR_CODE, "")

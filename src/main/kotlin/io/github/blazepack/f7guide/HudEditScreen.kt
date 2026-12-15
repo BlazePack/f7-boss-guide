@@ -11,7 +11,7 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 /**
- * Move the floor + class card: click it to pick it up, move the mouse, click again to drop it.
+ * Move the floor + class card: press on it, drag, and let go to drop it.
  * Arrow keys nudge it by a pixel, R puts it back top-left, Esc closes. Saved on every drop.
  */
 class HudEditScreen : Screen(Component.literal("Move dungeon card")) {
@@ -43,7 +43,7 @@ class HudEditScreen : Screen(Component.literal("Move dungeon card")) {
         if (held || over) graphics.roundedOutline(x - 1, y - 1, x + w + 1, y + DungeonHud.HEIGHT + 1, if (held) 0xFFFFFFFF.toInt() else 0x88FFFFFF.toInt(), 1f, 9f)
 
         val lines = listOf(
-            if (held) "Click to drop it here" else "Click the card to pick it up",
+            if (held) "Let go to drop it here" else "Drag the card to move it",
             "Arrow keys: nudge  -  R: reset to top-left  -  Esc: done",
         )
         lines.forEachIndexed { i, l ->
@@ -60,15 +60,23 @@ class HudEditScreen : Screen(Component.literal("Move dungeon card")) {
         val (x, y) = DungeonHud.position(w)
         val mx = event.x().toInt()
         val my = event.y().toInt()
-        if (held) {
-            held = false
-            save(x, y)
-        } else if (mx in x until x + w && my in y until y + DungeonHud.HEIGHT) {
+        if (mx in x until x + w && my in y until y + DungeonHud.HEIGHT) {
             held = true
             grabX = mx - x
             grabY = my - y
         }
         return true
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (held && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            held = false
+            val (floor, clazz) = sample()
+            val (x, y) = DungeonHud.position(DungeonHud.width(floor, clazz))
+            save(x, y)
+            return true
+        }
+        return super.mouseReleased(event)
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
