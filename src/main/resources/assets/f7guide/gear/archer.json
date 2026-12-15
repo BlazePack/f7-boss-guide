@@ -514,6 +514,22 @@
        "note": "Without it, your duplex arrow hits twice."
       }
      ]
+    },
+    {
+     "id": "bonemerang",
+     "label": "Spiritual Bonemerang",
+     "ids": [
+      "STARRED_BONE_BOOMERANG",
+      "BONE_BOOMERANG"
+     ],
+     "icon": "bone",
+     "checks": [
+      {
+       "type": "reforge",
+       "value": "spiritual",
+       "label": "Spiritual"
+      }
+     ]
     }
    ],
    "notes": [
@@ -3471,7 +3487,55 @@
   "5 & 6 - You only need one of these for high crit, Frozen blaze is better than Necron.",
   "7 - Monster raider is really cheap and gives you a good boost for high crit, although it's a little hard to use and might risk death if you aren't careful."
  ],
- "petRules": [],
+ "petRules": [
+  {
+   "title": "On Enter Island",
+   "when": "You enter Dungeon.",
+   "equip": "[Lvl 100] Jellyfish",
+   "heldItem": "Foraging Exp Boost"
+  },
+  {
+   "title": "On Start Dungeon Floor",
+   "when": "You begin Catacombs Master Mode Floor VII.",
+   "equip": "[Lvl 200] Golden Dragon",
+   "heldItem": "Unalloyed Speed"
+  },
+  {
+   "title": "On Boss Spawn",
+   "when": "Necron spawns.",
+   "equip": "[Lvl 200] Golden Dragon",
+   "heldItem": "Hephaestus Remedies"
+  },
+  {
+   "title": "On Throw Fishing Hook",
+   "when": "You throw a fishing hook.",
+   "equip": "[Lvl 100] Phoenix",
+   "heldItem": "Unalloyed Speed",
+   "except": [
+    "You have a Phoenix pet equipped."
+   ]
+  },
+  {
+   "title": "On Throw Fishing Hook",
+   "when": "You throw a fishing hook.",
+   "equip": "[Lvl 100] Black Cat",
+   "heldItem": "Unalloyed Speed",
+   "except": [
+    "You have a Black Cat pet equipped.",
+    "You have a Ender Dragon pet equipped."
+   ]
+  },
+  {
+   "title": "On Kill Entity",
+   "when": "You kill a Skeleton.",
+   "equip": "[Lvl 200] Golden Dragon",
+   "heldItem": "Hephaestus Remedies",
+   "except": [
+    "You have a Black Cat pet equipped.",
+    "You have a Golden Dragon pet equipped."
+   ]
+  }
+ ],
  "petRuleNotes": [
   "2-loop pet rules are now better than 3-loop since you use p3 sets now, so you don't need to rod swap back to Gdrag.",
   "The extra exceptions on Black Cat makes it so Phoenix gets spawned when casting a rod anywhere, essentially allowing a sort of \"panic\" button.",
