@@ -64,6 +64,88 @@ object ProfileParser {
             ItemParser.parse(extra, name, source)
         }
 
+    /**
+     * Wardrobe, Equipment Wardrobe and saved loadouts (SkyBlock 0.26+), from the member's `loadout`
+     * section, read the way SkyCrypt's backend does:
+     *
+     *     loadout.armor     = {"equipped_set": 2, "1": {"HELMET": {data}, "CHESTPLATE": ..., ...}, ...}
+     *     loadout.equipment = {"equipped_set": 1, "1": {"EQUIPMENT_SLOT_1": {data}, ... "_4"}, ...}
+     *     loadout.loadouts  = {"1": {"name", "armor_set_id", "equipment_set_id", "pet" (uuid), "power_stone", ...}}
+     *
+     * The equipped sets are the ones you're wearing (inv_armor / equipment_contents). [decode]
+     * turns one base64 container into JSON (see [items]).
+     */
+    fun loadouts(member: JsonObject, decode: (String) -> JsonObject?): LoadoutData {
+        val root = member.getAsJsonObject("loadout") ?: return LoadoutData(emptyList(), emptyList())
+        fun one(o: JsonObject?, key: String, label: String): ItemRecord? =
+            o?.getAsJsonObject(key)?.str("data")?.takeIf { it.isNotEmpty() }?.let(decode)?.let { items(it, label).firstOrNull() }
+
+        val armorSets = sets(root.getAsJsonObject("armor")).mapValues { (_, o) ->
+            ARMOR_KEYS.mapNotNull { (key, slot) -> one(o, key, "Wardrobe")?.let { slot to it } }.toMap()
+        }
+        val equipSets = sets(root.getAsJsonObject("equipment")).mapValues { (_, o) ->
+            EQUIP_KEYS.mapNotNull { (key, slot) -> one(o, key, "Wardrobe")?.let { slot to it } }.toMap()
+        }
+        val armorOn = root.getAsJsonObject("armor")?.get("equipped_set")?.asInt
+        val equipOn = root.getAsJsonObject("equipment")?.get("equipped_set")?.asInt
+
+        // What you're wearing now, by slot, for the equipped sets.
+        val inv = member.getAsJsonObject("inventory")
+        fun worn(key: String, slots: List<String>, reversed: Boolean): Map<String, ItemRecord> {
+            val data = inv?.getAsJsonObject(key)?.str("data")?.let(decode) ?: return emptyMap()
+            val list = data.arr("i").map { el ->
+                el.takeIf { it.isJsonObject }?.asJsonObject?.getAsJsonObject("tag")?.let { tag ->
+                    tag.getAsJsonObject("ExtraAttributes")?.let { ItemParser.parse(it, tag.getAsJsonObject("display")?.str("Name")?.let(::strip) ?: "", "Worn") }
+                }
+            }.let { if (reversed) it.reversed() else it }
+            return slots.zip(list).mapNotNull { (slot, item) -> item?.let { slot to it } }.toMap()
+        }
+        val wornArmor = worn("inv_armor", ARMOR_KEYS.map { it.second }, reversed = true) // boots first in the API
+        val wornEquip = worn("equipment_contents", EQUIP_KEYS.map { it.second }, reversed = false)
+
+        val petNames = member.getAsJsonObject("pets_data")?.arr("pets")?.mapNotNull { el ->
+            val p = el.asJsonObject
+            val uuid = p.str("uuid") ?: return@mapNotNull null
+            val type = p.str("type") ?: return@mapNotNull null
+            uuid to "[Lvl ${petLevel(type, p.str("tier") ?: "COMMON", p.get("exp")?.asDouble ?: 0.0)}] ${pretty(type)}"
+        }?.toMap() ?: emptyMap()
+
+        val saved = root.getAsJsonObject("loadouts")?.entrySet()
+            ?.sortedBy { it.key.toIntOrNull() ?: 0 }
+            ?.mapNotNull { (key, v) ->
+                val o = v.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                val armorId = o.get("armor_set_id")?.asInt
+                val equipId = o.get("equipment_set_id")?.asInt
+                val slots = linkedMapOf<String, String>()
+                val armor = if (armorId != null && armorId == armorOn) wornArmor else armorId?.let { armorSets[it] }
+                val equip = if (equipId != null && equipId == equipOn) wornEquip else equipId?.let { equipSets[it] }
+                armor?.forEach { (slot, item) -> slots[slot] = item.name }
+                equip?.forEach { (slot, item) -> slots[slot] = item.name }
+                o.str("pet")?.let { petNames[it] }?.let { slots["Pet"] = it }
+                o.str("power_stone")?.takeIf { it.isNotBlank() }?.let { slots["Power Stone"] = pretty(it) }
+                val name = o.str("name")?.takeIf { it.isNotBlank() } ?: "Loadout $key"
+                if (slots.isEmpty()) null else PlayerLoadout(name, slots)
+            } ?: emptyList()
+
+        val items = armorSets.values.flatMap { it.values } + equipSets.values.flatMap { it.values }
+        return LoadoutData(items, saved)
+    }
+
+    class LoadoutData(val items: List<ItemRecord>, val loadouts: List<PlayerLoadout>)
+
+    private val ARMOR_KEYS = listOf("HELMET" to "Helmet", "CHESTPLATE" to "Chestplate", "LEGGINGS" to "Leggings", "BOOTS" to "Boots")
+    private val EQUIP_KEYS = listOf(
+        "EQUIPMENT_SLOT_1" to "Necklace", "EQUIPMENT_SLOT_2" to "Cloak",
+        "EQUIPMENT_SLOT_3" to "Belt", "EQUIPMENT_SLOT_4" to "Gloves/Bracelet",
+    )
+
+    /** Numbered sets of a `loadout.armor` / `loadout.equipment` object (skips "equipped_set"). */
+    private fun sets(o: JsonObject?): Map<Int, JsonObject> =
+        o?.entrySet()?.mapNotNull { (k, v) -> k.toIntOrNull()?.let { id -> v.takeIf { it.isJsonObject }?.asJsonObject?.let { id to it } } }?.toMap()
+            ?: emptyMap()
+
+    private fun pretty(id: String) = id.split('_').joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
+
     fun pets(member: JsonObject): List<ItemRecord> =
         member.getAsJsonObject("pets_data")?.arr("pets")?.mapNotNull { el ->
             val p = el.asJsonObject
@@ -71,7 +153,7 @@ object ProfileParser {
             val tier = p.str("tier") ?: "COMMON"
             val exp = p.get("exp")?.asDouble ?: 0.0
             val level = petLevel(type, tier, exp)
-            val name = "[Lvl $level] " + type.split('_').joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
+            val name = "[Lvl $level] " + pretty(type)
             ItemRecord(id = "PET", name = name, pet = PetRecord(type, level, tier, p.str("heldItem")), source = "Pets")
         } ?: emptyList()
 

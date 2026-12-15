@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps
 import io.github.blazepack.f7guide.Config
 import io.github.blazepack.f7guide.F7GuideMod
 import io.github.blazepack.f7guide.core.gear.ItemRecord
+import io.github.blazepack.f7guide.core.gear.PlayerLoadout
 import io.github.blazepack.f7guide.core.gear.ProfileParser
 import io.github.blazepack.f7guide.core.gear.Stats
 import net.minecraft.nbt.NbtAccounter
@@ -132,7 +133,13 @@ object ProfileApi {
 
     private sealed class Result {
         class Fail(val why: String) : Result()
-        class Ok(val profile: String, val byLabel: Map<String, List<ItemRecord>>, val stats: Map<String, Int>, val inventoryApi: Boolean) : Result()
+        class Ok(
+            val profile: String,
+            val byLabel: Map<String, List<ItemRecord>>,
+            val stats: Map<String, Int>,
+            val inventoryApi: Boolean,
+            val loadouts: List<PlayerLoadout>,
+        ) : Result()
     }
 
     /** Runs off the client thread: decoding a big profile takes a moment. */
@@ -144,18 +151,16 @@ object ProfileApi {
             val decoded = decode(data) ?: continue
             byLabel.getOrPut(label) { mutableListOf() } += ProfileParser.items(decoded, label)
         }
-        F7GuideMod.logger.info(
-            "Profile API: containers {} ; inventory keys {}",
-            byLabel.mapValues { it.value.size },
-            member.getAsJsonObject("inventory")?.keySet(),
-        )
+        val lo = ProfileParser.loadouts(member, ::decode)
+        if (lo.items.isNotEmpty()) byLabel.getOrPut("Wardrobe") { mutableListOf() } += lo.items
         val pets = ProfileParser.pets(member)
         if (pets.isNotEmpty()) byLabel["Pets"] = pets.toMutableList()
         val stats = buildMap {
             ProfileParser.catacombsLevel(member)?.let { put(Stats.CATACOMBS, it) }
             ProfileParser.magicalPower(member)?.let { put(Stats.MAGICAL_POWER, it) }
         }
-        return Result.Ok(ProfileParser.profileName(response) ?: "profile", byLabel, stats, ProfileParser.inventoryApiOn(member))
+        F7GuideMod.logger.info("Profile API: containers {}, loadouts {}", byLabel.mapValues { it.value.size }, lo.loadouts.map { it.name })
+        return Result.Ok(ProfileParser.profileName(response) ?: "profile", byLabel, stats, ProfileParser.inventoryApiOn(member), lo.loadouts)
     }
 
     /** base64 -> gzipped NBT -> JSON with the root list "i". */
@@ -179,7 +184,7 @@ object ProfileApi {
                 message = r.why
             }
             is Result.Ok -> {
-                ItemScanner.putApi(r.byLabel, r.stats)
+                ItemScanner.putApi(r.byLabel, r.stats, r.loadouts)
                 state = State.OK
                 loadedAt = System.currentTimeMillis()
                 message = if (r.inventoryApi) "Loaded ${r.profile}"

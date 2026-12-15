@@ -92,4 +92,40 @@ class ProfileParserTest {
         val off = JsonParser.parseString("""{"profiles":[{"selected":true,"members":{"$uuid":{"pets_data":{"pets":[]}}}}]}""").asJsonObject
         assertFalse(ProfileParser.inventoryApiOn(ProfileParser.selectedMember(off, uuid)!!))
     }
+
+    @Test
+    fun `loadouts from the loadout section`() {
+        fun item(id: String, name: String) =
+            """{"i":[{"tag":{"display":{"Name":"$name"},"ExtraAttributes":{"id":"$id","upgrade_level":10}}}]}"""
+        val blobs = mapOf(
+            "H1" to item("GOLD_NECRON_HEAD", "§dAncient Golden Necron Head ✪✪✪✪✪➎"),
+            "C1" to item("POWER_WITHER_CHESTPLATE", "§dAncient Necron's Chestplate ✪✪✪✪✪➎"),
+            "N2" to item("BONE_NECKLACE", "§5Blended Bone Necklace"),
+            "ARMOR" to """{"i":[{"tag":{"display":{"Name":"Boots X"},"ExtraAttributes":{"id":"SPEED_WITHER_BOOTS"}}},{},{},{"tag":{"display":{"Name":"Worn Helm"},"ExtraAttributes":{"id":"COW_HEAD"}}}]}""",
+        )
+        val decode = { d: String -> blobs[d]?.let { JsonParser.parseString(it).asJsonObject } }
+        val member = JsonParser.parseString(
+            """
+            {"inventory":{"inv_armor":{"data":"ARMOR"}},
+             "pets_data":{"pets":[{"uuid":"p-1","type":"ENDER_DRAGON","tier":"LEGENDARY","exp":25353230.0}]},
+             "loadout":{
+               "armor":{"equipped_set":2,"1":{"id":1,"HELMET":{"type":0,"data":"H1"},"CHESTPLATE":{"type":0,"data":"C1"}},"2":{"id":2}},
+               "equipment":{"equipped_set":1,"2":{"EQUIPMENT_SLOT_1":{"type":0,"data":"N2"}}},
+               "loadouts":{"1":{"id":1,"name":"Dungeons","armor_set_id":1,"equipment_set_id":2,"pet":"p-1","power_stone":"silky"},
+                           "2":{"id":2,"name":"Relic","armor_set_id":2}}
+             }}
+            """,
+        ).asJsonObject
+        val data = ProfileParser.loadouts(member, decode)
+        assertEquals(setOf("GOLD_NECRON_HEAD", "POWER_WITHER_CHESTPLATE", "BONE_NECKLACE"), data.items.map { it.id }.toSet())
+        val (dungeons, relic) = data.loadouts
+        assertEquals("Dungeons", dungeons.name)
+        assertEquals("Ancient Golden Necron Head ✪✪✪✪✪➎", dungeons.slots["Helmet"])
+        assertEquals("Blended Bone Necklace", dungeons.slots["Necklace"])
+        assertEquals("[Lvl 100] Ender Dragon", dungeons.slots["Pet"])
+        assertEquals("Silky", dungeons.slots["Power Stone"])
+        // Set 2 is the one being worn: its pieces come from inv_armor (boots first).
+        assertEquals("Worn Helm", relic.slots["Helmet"])
+        assertEquals("Boots X", relic.slots["Boots"])
+    }
 }

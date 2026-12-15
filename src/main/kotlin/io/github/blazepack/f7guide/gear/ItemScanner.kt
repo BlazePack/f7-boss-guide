@@ -35,8 +35,8 @@ object ItemScanner {
     enum class Source(val label: String, val hint: String, val title: Regex?) {
         INVENTORY("Inventory", "always read", null),
         ARMOR("Worn armor", "always read", null),
-        LOADOUTS("Loadouts", "open /loadout (every page); the API doesn't send loadouts", Regex("""^(\(\d+/\d+\)\s*)?Loadouts""")),
-        WARDROBE("Wardrobe", "open /wardrobe and /eq (every page); the API doesn't send it", Regex("""(Armor|Equipment) Sets|^Wardrobe""")),
+        LOADOUTS("Loadouts", "read from the profile API, or open /loadout", Regex("""^(\(\d+/\d+\)\s*)?Loadouts""")),
+        WARDROBE("Wardrobe", "read from the profile API, or open /wardrobe and /eq", Regex("""(Armor|Equipment) Sets|^Wardrobe""")),
         EQUIPMENT("Equipment", "open Your Equipment and Stats", Regex("""Your Equipment""")),
         ACCESSORIES("Accessory Bag", "open your Accessory Bag (every page)", Regex("""^Accessory Bag""")),
         PETS("Pets", "open /pets (every page)", Regex("""^(\(\d+/\d+\)\s*)?Pets""")),
@@ -117,7 +117,7 @@ object ItemScanner {
      * Take in what the profile API returned (see [ProfileApi]). Menu scans of the same kinds are
      * dropped, so items you sold don't linger.
      */
-    fun putApi(byLabel: Map<String, List<ItemRecord>>, stats: Map<String, Int>) {
+    fun putApi(byLabel: Map<String, List<ItemRecord>>, stats: Map<String, Int>, loadouts: List<PlayerLoadout> = emptyList()) {
         val now = System.currentTimeMillis()
         // Replace old API data, and menu scans of the kinds the API just sent. Kinds the API
         // didn't send (e.g. Inventory API off) keep whatever the menus showed.
@@ -128,6 +128,10 @@ object ItemScanner {
             cache.scans["api:$label"] = Scan(source.name, "Profile API", now, items)
         }
         cache.stats.putAll(stats)
+        if (loadouts.isNotEmpty()) {
+            cache.loadouts = loadouts.associateByTo(linkedMapOf()) { it.name }
+            cache.scans["api:Loadouts"] = Scan(Source.LOADOUTS.name, "Profile API", now, emptyList())
+        }
         dirty = true
         revision++
         save()
