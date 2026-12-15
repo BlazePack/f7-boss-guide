@@ -77,26 +77,52 @@ class GuideTest {
     }
 
     @Test
-    fun `healer holds for two leaps in Maxor, then gets the dig area`() {
+    fun `healer holds for two leaps on the spot, then gets the dig area`() {
         val tracker = BossTracker()
         tracker.onChat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0)
         val progress = ObjectiveProgress(table)
         val guide = Guide(pack, table)
+        val view = { x: Double, z: Double -> guide.view(DungeonClass.HEALER, tracker, progress, x, 224.0, z) }
 
-        var view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
-        assertEquals(StepAction.HOLD, view.current!!.action)
-        assertEquals(BlockPos3(50, 224, 39), view.current!!.pos)
+        // Boss entry: you are on the start pad and the party teleports onto you. Not leaps.
+        var v = view(74.8, 16.7)
+        assertEquals(StepAction.HOLD, v.current!!.action)
+        assertEquals(BlockPos3(50, 224, 39), v.current!!.pos)
+        assertEquals(false, guide.onLeapToMe(v.current, 74.8, 221.0, 16.7))
+        assertEquals(false, guide.onLeapToMe(v.current, 74.8, 221.0, 16.7))
+        assertEquals(StepAction.HOLD, view(74.8, 16.7).current!!.action, "entry teleports must not end the hold")
 
-        guide.onLeapToMe()
-        view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
-        assertEquals(StepAction.HOLD, view.current!!.action, "one leap is not enough")
+        // On the spot: two real leaps.
+        v = view(50.5, 39.5)
+        assertTrue(guide.onLeapToMe(v.current, 50.5, 224.0, 39.5))
+        assertEquals(StepAction.HOLD, view(50.5, 39.5).current!!.action, "one leap is not enough")
+        assertTrue(guide.onLeapToMe(v.current, 50.5, 224.0, 39.5))
+        assertEquals(Area(BlockPos3(78, 221, 36), BlockPos3(69, 221, 49)), view(50.5, 39.5).current!!.area)
 
-        guide.onLeapToMe()
-        view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
-        assertEquals(Area(BlockPos3(78, 221, 36), BlockPos3(69, 221, 49)), view.current!!.area)
-
-        // Leaps are counted per phase.
         guide.onPhaseChanged()
         assertEquals(0, guide.leapsToMe)
+    }
+
+    @Test
+    fun `healer hold can end on the second crystal round instead`() {
+        val tracker = BossTracker()
+        tracker.onChat("[BOSS] Maxor: WELL WELL WELL, LOOK WHO'S HERE!", 0)
+        val progress = ObjectiveProgress(table)
+        val guide = Guide(pack, table).apply { holdUntil = HoldUntil.CRYSTALS }
+        val view = { guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5) }
+
+        // Leaps don't matter in this mode.
+        guide.onLeapToMe(view().current, 50.5, 224.0, 39.5)
+        guide.onLeapToMe(view().current, 50.5, 224.0, 39.5)
+        assertEquals(StepAction.HOLD, view().current!!.action)
+
+        tracker.onChat("1/2 Energy Crystals are now active!", 10)
+        tracker.onChat("2/2 Energy Crystals are now active!", 20)
+        assertEquals(1, tracker.crystalRounds)
+        assertEquals(StepAction.HOLD, view().current!!.action, "first round is not enough")
+        tracker.onChat("§a1§a/2 Energy Crystals are now active!", 30)
+        tracker.onChat("§a2§a/2 Energy Crystals are now active!", 40)
+        assertEquals(2, tracker.crystalRounds)
+        assertTrue(view().current!!.area != null)
     }
 }

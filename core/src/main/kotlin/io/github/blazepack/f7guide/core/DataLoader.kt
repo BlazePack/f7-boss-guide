@@ -23,7 +23,7 @@ object DataLoader {
      * Strat pack format:
      * { "id", "name", "routes": { "TANK": { "TERMINALS:1": [ step, ... ], "STORM": [ ... ] } } }
      * where a step is { "do": "OBJECTIVE|GOTO|LEAP|SWAP|INFO", "label", "target"?, "pos"?, "radius"?, "leapTo"?, "item"?,
-     * "leaps"? (HOLD), "from"? + "to"? (an area to highlight, both corners included) }.
+     * "leaps"? + "crystalRounds"? (HOLD), "from"? + "to"? (an area to highlight, both corners included) }.
      * Order inside a list is the order to do things in.
      */
     fun stratPack(reader: Reader): StratPack {
@@ -50,6 +50,7 @@ object DataLoader {
                         leapTo = o.get("leapTo")?.asString?.let(DungeonClass::valueOf),
                         item = o.get("item")?.asString,
                         leaps = o.get("leaps")?.asInt ?: 0,
+                        crystalRounds = o.get("crystalRounds")?.asInt ?: 0,
                         area = pos(o, "from")?.let { from -> pos(o, "to")?.let { to -> Area(from, to) } },
                     )
                 }

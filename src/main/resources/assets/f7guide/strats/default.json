@@ -65,7 +65,7 @@
     },
     "HEALER": {
       "MAXOR": [
-        { "do": "HOLD", "pos": [50, 224, 39], "leaps": 2, "label": "Stand here for the Crystal Spirit leaps" },
+        { "do": "HOLD", "pos": [50, 224, 39], "radius": 3, "leaps": 2, "crystalRounds": 2, "label": "Stand here for the Crystal Spirit leaps" },
         { "do": "INFO", "from": [78, 221, 36], "to": [69, 221, 49], "label": "Mine down here into Storm" }
       ],
       "STORM": [

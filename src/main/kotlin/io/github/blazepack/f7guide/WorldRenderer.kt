@@ -12,8 +12,9 @@ import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.Vec3
 
 /**
- * Draws the guide in the world: a box and a tall marker on your current target, dim boxes on
- * later targets, a floating label, and (opt-in) a line from you to the target.
+ * Draws the guide in the world: a box on your current target, dim boxes on later targets, a
+ * coloured outline for areas, and a floating label. No lines or beams: Roi asked for lines only
+ * where he explicitly wants them.
  *
  * Everything is depth tested: nothing is drawn through walls. Line drawing follows Odin's
  * RenderUtils (BSD-3-Clause).
@@ -21,10 +22,8 @@ import net.minecraft.world.phys.Vec3
 object WorldRenderer {
     private const val CURRENT = 0xFF55FF55.toInt()
     private const val UPCOMING = 0xFFAAAAAA.toInt()
-    private const val LINE = 0xFFFFFF55.toInt()
     /** Areas (e.g. where to dig down) get their own colour so they never look like a target block. */
     private const val AREA = 0xFF55FFFF.toInt()
-    private const val BEAM_HEIGHT = 30.0
 
     fun render(context: LevelRenderContext) {
         if (!F7GuideMod.active) return
@@ -46,15 +45,7 @@ object WorldRenderer {
 
         val pos = guide.positionOf(current) ?: return
         box(context, pos, CURRENT, 4f)
-        val cx = pos.x + 0.5
-        val cz = pos.z + 0.5
-        lines(context, listOf(Vec3(cx, pos.y + 1.0, cz), Vec3(cx, pos.y + 1.0 + BEAM_HEIGHT, cz)), CURRENT, 3f)
-        label(context, current.label, Vec3(cx, pos.y + 2.2, cz))
-
-        if (F7GuideMod.config.lineToTarget) {
-            val player = F7GuideMod.mc.player ?: return
-            lines(context, listOf(Vec3(player.x, player.y + 0.1, player.z), Vec3(cx, pos.y + 0.5, cz)), LINE, 2f)
-        }
+        label(context, current.label, Vec3(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5))
     }
 
     private fun camera(): Vec3 = F7GuideMod.mc.gameRenderer.mainCamera().position()
@@ -88,19 +79,6 @@ object WorldRenderer {
             line(pose, buffer, x1, y0, z0, x1, y1, z0, rgba, width)
             line(pose, buffer, x1, y0, z1, x1, y1, z1, rgba, width)
             line(pose, buffer, x0, y0, z1, x0, y1, z1, rgba, width)
-        }
-    }
-
-    private fun lines(context: LevelRenderContext, points: List<Vec3>, rgba: Int, width: Float) {
-        if (points.size < 2) return
-        val cam = camera()
-        val rel = points.map { Triple((it.x - cam.x).toFloat(), (it.y - cam.y).toFloat(), (it.z - cam.z).toFloat()) }
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.LINES) { pose, buffer ->
-            for (i in 0 until rel.size - 1) {
-                val (ax, ay, az) = rel[i]
-                val (bx, by, bz) = rel[i + 1]
-                line(pose, buffer, ax, ay, az, bx, by, bz, rgba, width)
-            }
         }
     }
 

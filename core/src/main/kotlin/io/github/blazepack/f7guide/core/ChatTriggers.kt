@@ -8,6 +8,8 @@ package io.github.blazepack.f7guide.core
 object ChatTriggers {
     // Hypixel: "WELL! WELL! WELL! LOOK WHO'S HERE!"; mc.strad.dev: "WELL WELL WELL, LOOK WHO'S HERE!"
     val MAXOR_START = Regex("""^\[BOSS] Maxor: WELL!? WELL!? WELL!?,? LOOK WHO'S HERE!$""")
+    /** Maxor: "1/2 Energy Crystals are now active!" then "2/2 ..." each time both plates are filled. */
+    val CRYSTALS_ACTIVE = Regex("""^(?<placed>[12])/2 Energy Crystals are now active!$""")
     val STORM_START = Regex("""^\[BOSS] Storm: Pathetic Maxor, just like expected\.$""")
     val STORM_PAD_CALL = Regex("""^\[BOSS] Storm: (ENERGY HEED MY CALL|THUNDER LET ME BE YOUR CATALYST)!$""")
     val STORM_DEAD = Regex("""^\[BOSS] Storm: I should have known that I (?:stood|stand) no chance\.$""")
