@@ -46,10 +46,17 @@ async function profiles(request, env, ctx) {
     if (!/^\w{1,16}$/.test(username) || !/^[0-9a-f-]{8,64}$/i.test(serverId)) {
       return json({ success: false, cause: "Not signed in" }, 401);
     }
-    const res = await fetch(
+    // Mojang can take a moment to see a fresh join, so try twice.
+    const check = () => fetch(
       `https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(username)}&serverId=${encodeURIComponent(serverId)}`,
+      { headers: { "User-Agent": "f7guide-proxy" } },
     );
-    if (res.status !== 200) return json({ success: false, cause: "Mojang could not confirm your login" }, 401);
+    let res = await check();
+    if (res.status === 204) {
+      await new Promise((r) => setTimeout(r, 1000));
+      res = await check();
+    }
+    if (res.status !== 200) return json({ success: false, cause: `Mojang could not confirm your login (${res.status})` }, 401);
     const profile = await res.json();
     uuid = String(profile.id || "").toLowerCase();
     if (!UUID_RE.test(uuid)) return json({ success: false, cause: "Mojang could not confirm your login" }, 401);
