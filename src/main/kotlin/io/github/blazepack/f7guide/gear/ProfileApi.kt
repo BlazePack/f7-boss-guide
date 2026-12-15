@@ -144,6 +144,11 @@ object ProfileApi {
             val decoded = decode(data) ?: continue
             byLabel.getOrPut(label) { mutableListOf() } += ProfileParser.items(decoded, label)
         }
+        F7GuideMod.logger.info(
+            "Profile API: containers {} ; inventory keys {}",
+            byLabel.mapValues { it.value.size },
+            member.getAsJsonObject("inventory")?.keySet(),
+        )
         val pets = ProfileParser.pets(member)
         if (pets.isNotEmpty()) byLabel["Pets"] = pets.toMutableList()
         val stats = buildMap {

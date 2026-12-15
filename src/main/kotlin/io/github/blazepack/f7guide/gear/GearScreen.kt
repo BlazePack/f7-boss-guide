@@ -343,7 +343,8 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
             f.circle(px + 17, y + 4, 2.5f, if (seen != null) GOOD else alpha(FAINT, 0x90))
             f.text(f.ellipsize(s.label, SIDEBAR_W - 34), px + 25, y, if (seen != null) DIM else FAINT)
             if (f.hover(px + 8, y - 1, px + SIDEBAR_W - 8, y + 10)) {
-                tip = if (seen != null) listOf(s.label, "§7Last seen ${ago(now - seen)}.", "§8To refresh: ${s.hint}.")
+                val (n, api) = ItemScanner.count(s)
+                tip = if (seen != null) listOf(s.label, "§7$n items" + (if (api) " from the profile API" else "") + ", ${ago(now - seen)}.", "§8To refresh: ${s.hint}.")
                 else listOf(s.label, "§cNot seen yet.", "§7To scan it: ${s.hint}.")
             }
             y += 11

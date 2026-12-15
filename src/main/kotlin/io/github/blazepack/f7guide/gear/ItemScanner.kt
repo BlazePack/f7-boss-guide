@@ -126,6 +126,12 @@ object ItemScanner {
     fun gear(manual: Map<String, Int>) = PlayerGear(cache.scans.values.flatMap { it.items }, cache.stats, manual)
 
     /** When each kind of storage was last seen (null = never). */
+    /** How many SkyBlock items we hold for this source, and whether any came from the API. */
+    fun count(source: Source): Pair<Int, Boolean> {
+        val scans = cache.scans.filter { it.value.source == source.name }
+        return scans.values.sumOf { it.items.size } to scans.keys.any { it.startsWith("api:") }
+    }
+
     fun lastSeen(source: Source): Long? = cache.scans.values.filter { it.source == source.name }.maxOfOrNull { it.at }
 
     fun onClientTick() {
