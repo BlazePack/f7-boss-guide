@@ -114,6 +114,14 @@ object F7GuideMod {
             tracker.necronTimer.stop()
         }
 
+        // Entering the F7/M7 boss room starts the guide right away, before (or without) Maxor's line.
+        // Only above y=210, where nothing but the Maxor platform is in a Floor 7 run.
+        val me = mc.player
+        if (tracker.phase == Phase.NONE && context.isFloor7 && me != null && me.y > BOSS_ROOM_MIN_Y) {
+            tracker.masterMode = context.isMasterMode
+            tracker.syncFromY(me.y).forEach(::onBossEvent)
+        }
+
         Guidance.tick()
 
         if (clientTick % 20 == 0L) {
@@ -140,6 +148,8 @@ object F7GuideMod {
         context.classOverride = config.classOverride?.let { DungeonClass.parse(it) }?.takeIf { it != DungeonClass.UNKNOWN }
         context.floorOverride = config.floorOverride
     }
+
+    private const val BOSS_ROOM_MIN_Y = 210.0
 
     fun myName(): String = mc.player?.gameProfile?.name() ?: ""
 
