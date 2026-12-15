@@ -24,21 +24,44 @@ object DungeonHud {
         return ctx.isFloor7 && (ctx.inDungeon || ctx.floorOverride != null)
     }
 
+    /** Moved by the player (/f7guide dungeonhud move)? Otherwise it sits top-left. */
+    fun moved(): Boolean = F7GuideMod.config.dungeonHudX != null && F7GuideMod.config.dungeonHudY != null
+
+    fun width(floor: String, clazz: DungeonClass): Int {
+        val font = F7GuideMod.mc.font
+        return maxOf(font.width(floorText(floor)), font.width(classText(clazz)) + 9) + 46
+    }
+
+    /** Top-left corner on screen, kept inside it. */
+    fun position(w: Int): Pair<Int, Int> {
+        val win = F7GuideMod.mc.window
+        val c = F7GuideMod.config
+        val x = (c.dungeonHudX ?: 6).coerceIn(0, maxOf(0, win.guiScaledWidth - w))
+        val y = (c.dungeonHudY ?: 6).coerceIn(0, maxOf(0, win.guiScaledHeight - HEIGHT))
+        return x to y
+    }
+
+    private fun floorText(floor: String) = if (floor.startsWith("M")) "Master Mode 7" else "Floor 7"
+    private fun classText(clazz: DungeonClass) =
+        if (clazz != DungeonClass.UNKNOWN) clazz.name.lowercase().replaceFirstChar { it.uppercase() } else "Class not picked yet"
+
     fun render(g: GuiGraphicsExtractor) {
-        if (!visible()) return
-        val mc = F7GuideMod.mc
-        val font = mc.font
+        if (!visible() || F7GuideMod.mc.gui.screen() is HudEditScreen) return
         val ctx = F7GuideMod.context
         val floor = ctx.effectiveFloor ?: return
         val clazz = ctx.myClass(F7GuideMod.myName())
+        val w = width(floor, clazz)
+        val (x, y) = position(w)
+        draw(g, x, y, floor, clazz)
+    }
+
+    fun draw(g: GuiGraphicsExtractor, x: Int, y: Int, floor: String, clazz: DungeonClass) {
+        val font = F7GuideMod.mc.font
         val known = clazz != DungeonClass.UNKNOWN
         val accent = if (known) GearScreen.accent(clazz) else 0xFF94A3B8.toInt()
-
-        val floorText = if (floor.startsWith("M")) "Master Mode 7" else "Floor 7"
-        val classText = if (known) clazz.name.lowercase().replaceFirstChar { it.uppercase() } else "Class not picked yet"
-        val x = 6
-        val y = 6
-        val w = maxOf(font.width(floorText), font.width(classText) + 9) + 46
+        val floorText = floorText(floor)
+        val classText = classText(clazz)
+        val w = width(floor, clazz)
         val h = HEIGHT
 
         g.roundedShadow(x, y, x + w, y + h, 0x66000000, 8f, 8f)

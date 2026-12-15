@@ -84,6 +84,7 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide gear refresh` | Reload your profile from the Hypixel API |
 | `/f7guide gear forget` | Forget every remembered item |
 | `/f7guide dungeonhud on\|off` | Show or hide the in-dungeon card with your floor and selected class (on by default) |
+| `/f7guide dungeonhud move` | Move that card: click it, move the mouse, click to drop (arrow keys nudge, R resets) |
 | `/f7guide update` | Download the newest release and switch to it in game, no restart (see below) |
 | `/f7guide update check` | Only say whether a newer version is out |
 

@@ -108,6 +108,10 @@ object Commands {
                         .then(literal("on").executes { toggle(it, "Alerts", true) { v -> F7GuideMod.config.alerts = v } })
                         .then(literal("off").executes { toggle(it, "Alerts", false) { v -> F7GuideMod.config.alerts = v } }))
                     .then(literal("dungeonhud")
+                        .then(literal("move").executes {
+                            F7GuideMod.pendingScreen = { F7GuideMod.mc.setScreenAndShow(HudEditScreen()) }
+                            1
+                        })
                         .then(literal("on").executes { toggle(it, "Dungeon card", true) { v -> F7GuideMod.config.dungeonHud = v } })
                         .then(literal("off").executes { toggle(it, "Dungeon card", false) { v -> F7GuideMod.config.dungeonHud = v } }))
                     .then(literal("skip").executes {

@@ -36,6 +36,10 @@ class Config {
     /** Floor + class card in the corner while inside F7/M7. */
     var dungeonHud: Boolean = true
 
+    /** Where the floor + class card sits (top-left corner, GUI pixels). Null = top-left of the screen. */
+    var dungeonHudX: Int? = null
+    var dungeonHudY: Int? = null
+
     /** Class the gear checker opens on, e.g. "HEALER". Null = the class you play (or Healer). */
     var favoriteClass: String? = null
 
