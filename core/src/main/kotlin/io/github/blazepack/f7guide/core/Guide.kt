@@ -18,9 +18,23 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
     private val finished = mutableSetOf<String>()
     private val skipped = mutableSetOf<String>()
 
+    /** Teammates who Spirit Leaped to you in the current phase. */
+    var leapsToMe = 0
+        private set
+
     fun reset() {
         finished.clear()
         skipped.clear()
+        leapsToMe = 0
+    }
+
+    fun onLeapToMe() {
+        leapsToMe++
+    }
+
+    /** Leap counts are per phase. */
+    fun onPhaseChanged() {
+        leapsToMe = 0
     }
 
     /** Manually skip the current step (/f7guide skip). */
@@ -47,6 +61,7 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
             val met = when (step.action) {
                 StepAction.OBJECTIVE -> step.target?.let(progress::isDone) ?: false
                 StepAction.GOTO -> step.pos?.let { it.distSq(px, py, pz) <= step.radius * step.radius } ?: false
+                StepAction.HOLD -> step.leaps > 0 && leapsToMe >= step.leaps
                 else -> false
             }
             if (met) finished += step.key
@@ -54,7 +69,9 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
 
         // A leap/swap/info step is done once any later step is done, or we reached the next place to be.
         for ((i, step) in steps.withIndex()) {
-            if (step.key in finished || step.action == StepAction.OBJECTIVE || step.action == StepAction.GOTO) continue
+            if (step.key in finished || step.action == StepAction.OBJECTIVE ||
+                step.action == StepAction.GOTO || step.action == StepAction.HOLD
+            ) continue
             val later = steps.drop(i + 1)
             val laterDone = later.any { it.key in finished || it.key in skipped }
             val nextPos = later.firstNotNullOfOrNull { positionOf(it) }

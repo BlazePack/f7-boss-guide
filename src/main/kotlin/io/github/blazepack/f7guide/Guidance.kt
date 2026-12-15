@@ -62,6 +62,7 @@ object Guidance {
     fun reset() {
         progress.reset()
         guide.reset()
+        leapWatch.clear()
         view = null
         lastStepKey = null
     }
@@ -75,7 +76,11 @@ object Guidance {
             // Whatever we missed in a finished section is done now.
             is BossEvent.SectionStarted -> if (event.section > 1) progress.completeSection(event.section - 1)
             is BossEvent.GateDestroyed -> Alerts.show("§aGate open", "Section ${event.section} done", sound = false)
-            is BossEvent.PhaseChanged -> if (event.to == Phase.NONE) reset()
+            is BossEvent.PhaseChanged -> {
+                guide.onPhaseChanged()
+                leapWatch.clear()
+                if (event.to == Phase.NONE) reset()
+            }
             else -> {}
         }
     }
@@ -94,6 +99,7 @@ object Guidance {
             view = null
             return
         }
+        watchLeapsToMe(player.x, player.y, player.z)
         val v = guide.view(clazz, tracker, progress, player.x, player.y, player.z)
         view = v
 
@@ -103,6 +109,47 @@ object Guidance {
             v.current?.let { announce(it) }
         }
     }
+
+    /** Last seen position of each teammate, to spot a Spirit Leap (a jump of many blocks in one tick). */
+    private val leapWatch = HashMap<String, DoubleArray>()
+
+    /**
+     * Counts teammates who Spirit Leap to you: a player whose position jumps more than
+     * [LEAP_MIN_JUMP] blocks in one tick and lands within [LEAP_LAND_RADIUS] of you.
+     * Reads entity positions only.
+     */
+    private fun watchLeapsToMe(px: Double, py: Double, pz: Double) {
+        val level = F7GuideMod.mc.level ?: return
+        val me = F7GuideMod.myName()
+        val seen = HashSet<String>()
+        for (other in level.players()) {
+            val name = other.gameProfile.name()
+            if (name == me) continue
+            seen += name
+            val last = leapWatch[name]
+            if (last != null) {
+                val jx = other.x - last[0]
+                val jy = other.y - last[1]
+                val jz = other.z - last[2]
+                val jumped = jx * jx + jy * jy + jz * jz > LEAP_MIN_JUMP * LEAP_MIN_JUMP
+                val dx = other.x - px
+                val dy = other.y - py
+                val dz = other.z - pz
+                val landedOnMe = dx * dx + dy * dy + dz * dz <= LEAP_LAND_RADIUS * LEAP_LAND_RADIUS
+                if (jumped && landedOnMe) {
+                    guide.onLeapToMe()
+                    F7GuideMod.logger.info("{} leaped to you ({} this phase)", name, guide.leapsToMe)
+                }
+                last[0] = other.x; last[1] = other.y; last[2] = other.z
+            } else {
+                leapWatch[name] = doubleArrayOf(other.x, other.y, other.z)
+            }
+        }
+        leapWatch.keys.retainAll(seen)
+    }
+
+    private const val LEAP_MIN_JUMP = 8.0
+    private const val LEAP_LAND_RADIUS = 3.0
 
     private fun announce(step: StratStep) {
         when (step.action) {
