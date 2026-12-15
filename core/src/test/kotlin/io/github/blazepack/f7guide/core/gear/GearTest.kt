@@ -160,4 +160,23 @@ class GearTest {
         val rod = record("""{"id":"STARTER_LAVA_ROD"}""")
         assertTrue(entry(GearEvaluator.evaluate(healer, gear(rod)), "fishing_rod").owned)
     }
+
+    @Test
+    fun `archer sheet loads and checks a spiritual terminator`() {
+        val archer = dir.resolve("archer.json").reader().use(SheetLoader::load)
+        assertTrue(archer.ready)
+        assertEquals(7, archer.loadouts.size)
+        val ids = archer.sections.map { it.id }
+        assertEquals(listOf("general", "weapons", "armor", "equipment", "pets", "talismans", "misc"), ids)
+        val term = ItemRecord(
+            "TERMINATOR", "Spiritual Terminator", stars = 10, reforge = "spiritual",
+            enchants = mapOf("ultimate_duplex" to 5, "power" to 7, "gravity" to 6, "overload" to 5, "piercing" to 1, "toxophilite" to 1),
+        )
+        val report = GearEvaluator.evaluate(archer, PlayerGear(listOf(term), emptyMap(), emptyMap()))
+        val spiritual = report.sections.first { it.section.id == "weapons" }.entries.first { it.entry.id == "spiritual_term" }
+        assertTrue(spiritual.owned)
+        // Everything green is met; snipe/vicious/toxo 10 are higher tiers.
+        assertTrue(spiritual.goals.filter { it.tier == Tier.STARTER }.all { it.met })
+        assertTrue(spiritual.goals.any { !it.met })
+    }
 }

@@ -929,7 +929,9 @@ class GearScreen(private var viewing: DungeonClass) : Screen(Component.literal("
         val rules = report.sheet.petRules
         if (rules.isEmpty()) {
             f.textCentered("No pet rules for this class yet.", x + w / 2, y0 + 30, DIM)
-            return y0 + 60
+            var end = y0 + 60
+            for (note in report.sheet.petRuleNotes) end = callout(f, note, x, end, w, GOLD) + 6
+            return end
         }
         val cols = if (w >= 330) 2 else 1
         val colW = (w - (cols - 1) * 8) / cols
