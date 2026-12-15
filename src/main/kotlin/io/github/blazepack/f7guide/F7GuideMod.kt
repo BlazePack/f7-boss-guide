@@ -7,22 +7,20 @@ import io.github.blazepack.f7guide.core.ObjectiveTable
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
 import io.github.blazepack.f7guide.core.RunContext
-import net.fabricmc.api.ClientModInitializer
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+import io.github.blazepack.f7guide.gear.GearSheets
+import io.github.blazepack.f7guide.gear.ItemScanner
 import net.minecraft.client.Minecraft
-import net.minecraft.resources.Identifier
 import org.slf4j.LoggerFactory
 import java.util.Locale
 
 /**
- * Entry point. This mod only reads chat, ticks and world state and only draws on screen.
+ * The guide. This mod only reads chat, ticks and world state and only draws on screen.
  * It never clicks, moves, swaps items or sends packets for the player. See README "Rules".
+ *
+ * Fabric's entry point is the loader in `boot`, which forwards events here through
+ * [GuideModuleImpl]; everything outside `boot` and `mixin` can be replaced live by `/f7guide update`.
  */
-object F7GuideMod : ClientModInitializer {
+object F7GuideMod {
     const val MOD_ID = "f7guide"
     val logger = LoggerFactory.getLogger(MOD_ID)
     val mc: Minecraft get() = Minecraft.getInstance()
@@ -34,40 +32,45 @@ object F7GuideMod : ClientModInitializer {
     lateinit var objectives: ObjectiveTable
         private set
 
+    /** Version of this code (changes after a live update). */
+    var version: String = "?"
+        private set
+
     private var clientTick = 0L
+
+    /** A screen to open on the next tick (opening one from a chat command would be closed by the chat screen). */
+    var pendingScreen: (() -> Unit)? = null
     private var lastTickSourceServer = false
 
     /** On Hypixel, or anywhere when test mode is on. */
     val active: Boolean
         get() = config.testMode || (mc.currentServer?.ip?.lowercase(Locale.ROOT)?.contains("hypixel") == true)
 
-    override fun onInitializeClient() {
+    fun start(version: String) {
+        this.version = version
         config = Config.load()
         objectives = WorldReader.loadObjectives()
         Guidance.init()
+        GearSheets.reload()
+        ItemScanner.load()
         applyOverrides()
+        Commands.build()
+        logger.info("F7 Boss Guide {} started ({} objectives)", version, objectives.all.size)
+    }
 
-        ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            if (!overlay) handleChat(message.string, simulated = false)
-        }
+    fun stop() {
+        Recorder.stop()
+        ItemScanner.save()
+    }
 
-        ClientTickEvents.END_CLIENT_TICK.register { _ -> onClientTick() }
+    fun onJoin() {
+        resetRun()
+        context.reset()
+    }
 
-        ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
-            resetRun()
-            context.reset()
-        }
-        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> Recorder.stop() }
-
-        HudElementRegistry.attachElementBefore(
-            VanillaHudElements.SLEEP,
-            Identifier.fromNamespaceAndPath(MOD_ID, "guide_hud"),
-            GuideHud::render,
-        )
-        WorldRenderer.register()
-
-        Commands.register()
-        logger.info("F7 Boss Guide loaded ({} objectives)", objectives.all.size)
+    fun onDisconnect() {
+        Recorder.stop()
+        ItemScanner.save()
     }
 
     fun handleChat(line: String, simulated: Boolean) {
@@ -92,9 +95,14 @@ object F7GuideMod : ClientModInitializer {
         }
     }
 
-    private fun onClientTick() {
+    fun onClientTick() {
         TickSource.onClientTick()
         clientTick++
+        pendingScreen?.let { open ->
+            pendingScreen = null
+            open()
+        }
+        ItemScanner.onClientTick()
         if (!active) return
 
         // If the tick source changes (server pings start or stop), running timers would jump.
@@ -136,7 +144,8 @@ object F7GuideMod : ClientModInitializer {
     fun myName(): String = mc.player?.gameProfile?.name() ?: ""
 
     fun statusText(): String = buildString {
-        append("active=").append(active)
+        append("version=").append(version)
+        append(", active=").append(active)
         append(", testMode=").append(config.testMode)
         append(", server=").append(mc.currentServer?.ip ?: "singleplayer")
         append("\nfloor=").append(context.effectiveFloor ?: "?")

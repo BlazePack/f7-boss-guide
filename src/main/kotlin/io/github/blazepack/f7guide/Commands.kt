@@ -6,7 +6,11 @@ import com.mojang.brigadier.context.CommandContext
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import io.github.blazepack.f7guide.gear.GearScreen
+import io.github.blazepack.f7guide.gear.GearSheets
+import io.github.blazepack.f7guide.gear.ItemScanner
+import io.github.blazepack.f7guide.gear.ProfileApi
+import com.mojang.brigadier.CommandDispatcher
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
@@ -15,25 +19,37 @@ import net.minecraft.network.chat.Component
 /**
  * /f7guide commands. Mostly for testing on practice servers. They only change this mod's own
  * state; nothing is sent to the server.
+ *
+ * The tree lives in its own dispatcher: the loader registers `/f7guide` with Minecraft once and
+ * hands every call to [dispatcher], so a live update brings its own commands. `/f7guide update`
+ * itself is handled by the loader (boot/Boot.kt).
  */
 object Commands {
+    var dispatcher = CommandDispatcher<FabricClientCommandSource>()
+        private set
+
     private fun CommandContext<FabricClientCommandSource>.reply(text: String): Int {
         source.sendFeedback(Component.literal("§6[F7 Guide] §r$text"))
         return 1
     }
 
-    fun register() {
-        ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
-            dispatcher.register(
+    fun build() {
+        dispatcher = CommandDispatcher<FabricClientCommandSource>().apply {
+            register(
                 literal("f7guide")
-                    .executes { it.reply(F7GuideMod.statusText()) }
+                    .executes { openGear(it, null) }
                     .then(literal("status").executes { it.reply(F7GuideMod.statusText()) })
                     .then(literal("testmode")
                         .then(literal("on").executes { setTestMode(it, true) })
                         .then(literal("off").executes { setTestMode(it, false) }))
                     .then(literal("class")
                         .then(literal("auto").executes { setClass(it, null) })
-                        .then(argument("name", StringArgumentType.word()).executes {
+                        .then(argument("name", StringArgumentType.word())
+                            .suggests { _, b ->
+                                listOf("archer", "berserk", "healer", "mage", "tank").filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes {
                             setClass(it, StringArgumentType.getString(it, "name"))
                         }))
                     .then(literal("floor")
@@ -91,14 +107,45 @@ object Commands {
                     .then(literal("alerts")
                         .then(literal("on").executes { toggle(it, "Alerts", true) { v -> F7GuideMod.config.alerts = v } })
                         .then(literal("off").executes { toggle(it, "Alerts", false) { v -> F7GuideMod.config.alerts = v } }))
+                    .then(literal("dungeonhud")
+                        .then(literal("move").executes {
+                            F7GuideMod.pendingScreen = { F7GuideMod.mc.setScreenAndShow(HudEditScreen()) }
+                            1
+                        })
+                        .then(literal("on").executes { toggle(it, "Dungeon card", true) { v -> F7GuideMod.config.dungeonHud = v } })
+                        .then(literal("off").executes { toggle(it, "Dungeon card", false) { v -> F7GuideMod.config.dungeonHud = v } }))
                     .then(literal("skip").executes {
                         val step = Guidance.skipCurrent()
                         it.reply(if (step != null) "Skipped: ${step.label}" else "No current step.")
                     })
+                    .then(literal("gear")
+                        .executes { openGear(it, null) }
+                        .then(literal("reload").executes { it.reply("Loaded ${GearSheets.reload()} gear lists.") })
+                        .then(literal("refresh").executes {
+                            ProfileApi.refresh(maxAgeMs = 0, tell = true)
+                            it.reply("Reading your profile from the Hypixel API...")
+                        })
+                        .then(literal("forget").executes {
+                            ItemScanner.clear()
+                            it.reply("Forgot every scanned item. Open your menus again to rescan.")
+                        })
+                        .then(argument("class", StringArgumentType.word())
+                            .suggests { _, b ->
+                                GearSheets.classes.map { c -> c.name.lowercase() }.filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes { openGear(it, StringArgumentType.getString(it, "class")) }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )
         }
+    }
+
+    private fun openGear(ctx: CommandContext<FabricClientCommandSource>, name: String?): Int {
+        val clazz = name?.let { DungeonClass.parse(it) }
+        if (clazz == DungeonClass.UNKNOWN) return ctx.reply("§cUnknown class '$name'. Use archer, berserk, healer, mage or tank.")
+        F7GuideMod.pendingScreen = { GearScreen.open(clazz) }
+        return 1
     }
 
     private fun setTestMode(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {

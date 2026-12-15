@@ -33,7 +33,35 @@ class Config {
     /** Title + sound when your next step changes. */
     var alerts: Boolean = true
 
+    /** Floor + class card in the corner while inside F7/M7. */
+    var dungeonHud: Boolean = true
+
+    /** Where the floor + class card sits (top-left corner, GUI pixels). Null = top-left of the screen. */
+    var dungeonHudX: Int? = null
+    var dungeonHudY: Int? = null
+
+    /** Class the gear checker opens on, e.g. "HEALER". Null = the class you play (or Healer). */
+    var favoriteClass: String? = null
+
+    /**
+     * Developer testing only: the mod author's own Hypixel development key. Hypixel's policy forbids
+     * public mods asking players for keys, so players leave this empty and use the proxy (apiUrl).
+     */
+    var apiKey: String? = null
+
+    /**
+     * Where profile requests go. Default: the mod's own proxy (needs no key). With apiKey set and
+     * this left at a Hypixel or default value, requests go straight to api.hypixel.net instead.
+     */
+    var apiUrl: String = PROXY_URL
+
+    /** Gear checker lines you tick by hand ("HEALER:beacon" -> steps ticked). */
+    var gearTicks: MutableMap<String, Int> = mutableMapOf()
+
     companion object {
+        const val PROXY_URL = "https://m7guide.dev/"
+        const val HYPIXEL_URL = "https://api.hypixel.net/v2/"
+
         private val gson = GsonBuilder().setPrettyPrinting().create()
         private val path = FabricLoader.getInstance().configDir.resolve("f7guide.json")
 

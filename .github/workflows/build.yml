@@ -21,6 +21,24 @@ jobs:
           chmod +x ./gradlew
           ./gradlew build
 
+      - name: check the jar layout /f7guide update relies on
+        run: |
+          jar=$(ls build/libs/*.jar | grep -v -- '-sources.jar$')
+          unzip -l "$jar" > contents.txt
+          for f in io/github/blazepack/f7guide/boot/Boot.class \
+                   io/github/blazepack/f7guide/boot/UpdateHelper.class \
+                   io/github/blazepack/f7guide/GuideModuleImpl.class \
+                   io/github/blazepack/f7guide/core/BossTracker.class \
+                   assets/f7guide/strats/default.json \
+                   assets/f7guide/gear/healer.json \
+                   io/github/blazepack/f7guide/gear/GearScreen.class \
+                   io/github/blazepack/f7guide/boot/UiPipelines.class \
+                   assets/f7guide/shaders/core/round_rect.vsh \
+                   assets/f7guide/shaders/include/round_rect.glsl; do
+            grep -q " $f$" contents.txt || { echo "missing $f in $jar" >&2; exit 1; }
+          done
+          if grep -q "META-INF/jars/" contents.txt; then echo "core must be packed as classes, not a nested jar" >&2; exit 1; fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: f7-boss-guide
