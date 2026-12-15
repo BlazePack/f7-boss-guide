@@ -1,5 +1,6 @@
 package io.github.blazepack.f7guide
 
+import io.github.blazepack.f7guide.core.HoldUntil
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.StepAction
 import io.github.blazepack.f7guide.core.StratStep
@@ -42,7 +43,12 @@ object GuideHud {
     private fun describe(step: StratStep): String = when (step.action) {
         StepAction.LEAP -> step.label + (Guidance.leapTargetName(step)?.let { " ($it)" } ?: "")
         StepAction.OBJECTIVE, StepAction.GOTO -> step.label + distanceText(step)
-        StepAction.HOLD -> step.label + " · leaps ${minOf(Guidance.guide.leapsToMe, step.leaps)}/${step.leaps}" + distanceText(step)
+        StepAction.HOLD -> {
+            val guide = Guidance.guide
+            val (done, needed) = guide.holdProgress(step, F7GuideMod.tracker)
+            val what = if (guide.holdUntil == HoldUntil.LEAPS) "leaps" else "crystal rounds"
+            "${step.label} · $what $done/$needed${distanceText(step)}"
+        }
         else -> step.label
     }
 

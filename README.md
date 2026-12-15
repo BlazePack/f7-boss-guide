@@ -10,7 +10,7 @@ Status: **Milestone 2** (first guide). For your class, the mod shows your curren
 - Routes come from a **strat pack**: `assets/f7guide/strats/default.json` in the jar. To run your own strat, copy it to `config/f7guide-strat.json`, edit it, and run `/f7guide strat reload`.
 - A step is done when its terminal/lever/device is completed (the mod marks the one nearest to whoever completed it), when you reach a spot, or for leaps and reminders when you get near your next target.
 - If the guide gets stuck on a step, `/f7guide skip` moves on.
-- Boxes and lines are depth tested: they never show through walls.
+- Boxes are depth tested: they never show through walls.
 
 ## M7 gear checker
 
@@ -74,7 +74,7 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide reset` | Clear the boss state |
 | `/f7guide hud on` / `off` | Show or hide the raw debug readout |
 | `/f7guide guide on` / `off` | Show or hide the guide |
-| `/f7guide line on` / `off` | Line from you to your target (off by default) |
+| `/f7guide holduntil leaps` / `crystals` | When a "stand here" step ends (healer in Maxor): the second Spirit Leap onto you, or both crystals placed for the second time |
 | `/f7guide upcoming on` / `off` | Dim boxes on your next targets |
 | `/f7guide alerts on` / `off` | Title + sound when your step changes |
 | `/f7guide skip` | Skip the current step |

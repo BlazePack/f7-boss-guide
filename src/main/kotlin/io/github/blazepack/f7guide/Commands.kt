@@ -3,6 +3,7 @@ package io.github.blazepack.f7guide
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
+import io.github.blazepack.f7guide.core.HoldUntil
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
@@ -98,9 +99,10 @@ object Commands {
                     .then(literal("guide")
                         .then(literal("on").executes { toggle(it, "Guide", true) { v -> F7GuideMod.config.guide = v } })
                         .then(literal("off").executes { toggle(it, "Guide", false) { v -> F7GuideMod.config.guide = v } }))
-                    .then(literal("line")
-                        .then(literal("on").executes { toggle(it, "Line to target", true) { v -> F7GuideMod.config.lineToTarget = v } })
-                        .then(literal("off").executes { toggle(it, "Line to target", false) { v -> F7GuideMod.config.lineToTarget = v } }))
+                    .then(literal("holduntil")
+                        .executes { it.reply("Stand-spot steps end on: ${Guidance.guide.holdUntil.name.lowercase()}. Use /f7guide holduntil leaps|crystals.") }
+                        .then(literal("leaps").executes { setHoldUntil(it, HoldUntil.LEAPS) })
+                        .then(literal("crystals").executes { setHoldUntil(it, HoldUntil.CRYSTALS) }))
                     .then(literal("upcoming")
                         .then(literal("on").executes { toggle(it, "Upcoming boxes", true) { v -> F7GuideMod.config.showUpcoming = v } })
                         .then(literal("off").executes { toggle(it, "Upcoming boxes", false) { v -> F7GuideMod.config.showUpcoming = v } }))
@@ -181,6 +183,18 @@ object Commands {
         F7GuideMod.config.recordRuns = on
         F7GuideMod.config.save()
         return ctx.reply("Auto recording ${if (on) "on: every boss run is saved" else "off"}.")
+    }
+
+    private fun setHoldUntil(ctx: CommandContext<FabricClientCommandSource>, mode: HoldUntil): Int {
+        F7GuideMod.config.holdUntil = mode.name
+        F7GuideMod.config.save()
+        Guidance.applyConfig()
+        return ctx.reply(
+            when (mode) {
+                HoldUntil.LEAPS -> "Stand-spot steps now end on the second Spirit Leap onto you."
+                HoldUntil.CRYSTALS -> "Stand-spot steps now end when both crystals are placed for the second time."
+            }
+        )
     }
 
     private fun toggle(ctx: CommandContext<FabricClientCommandSource>, name: String, on: Boolean, set: (Boolean) -> Unit): Int {

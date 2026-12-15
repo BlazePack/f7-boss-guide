@@ -13,6 +13,8 @@ sealed interface BossEvent {
     ) : BossEvent
     data class GateDestroyed(val section: Int) : BossEvent
     data object StormPadCall : BossEvent
+    /** A crystal went onto a Maxor plate; [rounds] counts how many times both plates have been filled. */
+    data class CrystalPlaced(val placed: Int, val rounds: Int) : BossEvent
     data object GoldorTickStart : BossEvent
     data object NecronTimerStart : BossEvent
     data object DragonKilled : BossEvent
