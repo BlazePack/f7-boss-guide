@@ -3,6 +3,7 @@ package io.github.blazepack.f7guide.gear
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.mojang.serialization.JsonOps
+import io.github.blazepack.f7guide.Config
 import io.github.blazepack.f7guide.F7GuideMod
 import io.github.blazepack.f7guide.core.gear.ItemRecord
 import io.github.blazepack.f7guide.core.gear.ProfileParser
@@ -44,9 +45,17 @@ object ProfileApi {
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
 
     /** Something to fetch with: a key, or a proxy that doesn't need one. */
-    fun configured(): Boolean {
+    fun configured(): Boolean = !base().contains("api.hypixel.net") || !F7GuideMod.config.apiKey.isNullOrBlank()
+
+    /**
+     * A dev key (developer testing) goes straight to Hypixel. Without one, always the proxy, even
+     * if an older config still says api.hypixel.net (that used to be the default).
+     */
+    private fun base(): String {
         val c = F7GuideMod.config
-        return !c.apiUrl.contains("api.hypixel.net") || !c.apiKey.isNullOrBlank()
+        val custom = c.apiUrl.takeIf { it.isNotBlank() && !it.contains("api.hypixel.net") && it != Config.PROXY_URL }
+        val url = custom ?: if (!c.apiKey.isNullOrBlank()) Config.HYPIXEL_URL else Config.PROXY_URL
+        return url.trimEnd('/') + "/"
     }
 
     /** Fetch unless a fetch is running or the last good one is younger than [maxAgeMs]. */
@@ -55,7 +64,7 @@ object ProfileApi {
         if (state == State.OK && System.currentTimeMillis() - loadedAt < maxAgeMs) return
         if (!configured()) {
             state = State.ERROR
-            message = "Profile API isn't set up yet (the mod's server is coming)"
+            message = "Profile API isn't set up"
             if (tell) say(message, false)
             return
         }
@@ -63,7 +72,7 @@ object ProfileApi {
         state = State.LOADING
         message = "Loading profile..."
         val c = F7GuideMod.config
-        val base = c.apiUrl.trimEnd('/') + "/"
+        val base = base()
         val direct = base.contains("api.hypixel.net")
         val key = c.apiKey?.trim()
 

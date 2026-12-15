@@ -45,13 +45,19 @@ class Config {
      */
     var apiKey: String? = null
 
-    /** Where profile requests go. api.hypixel.net needs apiKey; the mod's own proxy will not. */
-    var apiUrl: String = "https://api.hypixel.net/v2/"
+    /**
+     * Where profile requests go. Default: the mod's own proxy (needs no key). With apiKey set and
+     * this left at a Hypixel or default value, requests go straight to api.hypixel.net instead.
+     */
+    var apiUrl: String = PROXY_URL
 
     /** Gear checker lines you tick by hand ("HEALER:beacon" -> steps ticked). */
     var gearTicks: MutableMap<String, Int> = mutableMapOf()
 
     companion object {
+        const val PROXY_URL = "https://api.m7guide.dev/"
+        const val HYPIXEL_URL = "https://api.hypixel.net/v2/"
+
         private val gson = GsonBuilder().setPrettyPrinting().create()
         private val path = FabricLoader.getInstance().configDir.resolve("f7guide.json")
 
