@@ -55,7 +55,7 @@ class Config {
     var gearTicks: MutableMap<String, Int> = mutableMapOf()
 
     companion object {
-        const val PROXY_URL = "https://api.m7guide.dev/"
+        const val PROXY_URL = "https://m7guide.dev/"
         const val HYPIXEL_URL = "https://api.hypixel.net/v2/"
 
         private val gson = GsonBuilder().setPrettyPrinting().create()

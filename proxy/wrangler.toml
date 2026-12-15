@@ -4,4 +4,4 @@ main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 # After buying a domain on Cloudflare, uncomment and set it (e.g. api.yourdomain.com):
-routes = [{ pattern = "api.m7guide.dev", custom_domain = true }]
+routes = [{ pattern = "m7guide.dev", custom_domain = true }]
