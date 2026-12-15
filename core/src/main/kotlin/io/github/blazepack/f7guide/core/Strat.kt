@@ -16,6 +16,22 @@ enum class StepAction {
 
     /** Anything else ("Break the gate", "DPS Goldor"). */
     INFO,
+
+    /**
+     * Stand on a spot ([StratStep.pos]) until [StratStep.leaps] teammates have Spirit Leaped to you
+     * in this phase (e.g. healer waiting for the crystal player's leaps in Maxor).
+     */
+    HOLD,
+}
+
+/** A block area, both corners included (any two opposite corners, in any order). */
+data class Area(val a: BlockPos3, val b: BlockPos3) {
+    val minX get() = minOf(a.x, b.x)
+    val minY get() = minOf(a.y, b.y)
+    val minZ get() = minOf(a.z, b.z)
+    val maxX get() = maxOf(a.x, b.x)
+    val maxY get() = maxOf(a.y, b.y)
+    val maxZ get() = maxOf(a.z, b.z)
 }
 
 /**
@@ -34,6 +50,10 @@ data class StratStep(
     val radius: Double = 3.0,
     val leapTo: DungeonClass? = null,
     val item: String? = null,
+    /** HOLD: how many teammate leaps to you end the step. */
+    val leaps: Int = 0,
+    /** Optional area to highlight in its own colour (e.g. where to dig down). */
+    val area: Area? = null,
 ) {
     val key: String get() = "${clazz.name}:${phase.name}:$section:$order"
 }

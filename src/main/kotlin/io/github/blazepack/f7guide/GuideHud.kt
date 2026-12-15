@@ -42,6 +42,7 @@ object GuideHud {
     private fun describe(step: StratStep): String = when (step.action) {
         StepAction.LEAP -> step.label + (Guidance.leapTargetName(step)?.let { " ($it)" } ?: "")
         StepAction.OBJECTIVE, StepAction.GOTO -> step.label + distanceText(step)
+        StepAction.HOLD -> step.label + " · leaps ${minOf(Guidance.guide.leapsToMe, step.leaps)}/${step.leaps}" + distanceText(step)
         else -> step.label
     }
 

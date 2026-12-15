@@ -75,4 +75,28 @@ class GuideTest {
         val progress = ObjectiveProgress(table)
         assertNull(progress.markNearest(ObjectiveKind.LEVER, 0.0, 0.0, 0.0))
     }
+
+    @Test
+    fun `healer holds for two leaps in Maxor, then gets the dig area`() {
+        val tracker = BossTracker()
+        tracker.onChat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0)
+        val progress = ObjectiveProgress(table)
+        val guide = Guide(pack, table)
+
+        var view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
+        assertEquals(StepAction.HOLD, view.current!!.action)
+        assertEquals(BlockPos3(50, 224, 39), view.current!!.pos)
+
+        guide.onLeapToMe()
+        view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
+        assertEquals(StepAction.HOLD, view.current!!.action, "one leap is not enough")
+
+        guide.onLeapToMe()
+        view = guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5)
+        assertEquals(Area(BlockPos3(78, 221, 36), BlockPos3(69, 221, 49)), view.current!!.area)
+
+        // Leaps are counted per phase.
+        guide.onPhaseChanged()
+        assertEquals(0, guide.leapsToMe)
+    }
 }

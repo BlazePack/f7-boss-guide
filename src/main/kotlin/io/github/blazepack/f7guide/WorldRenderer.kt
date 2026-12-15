@@ -22,6 +22,8 @@ object WorldRenderer {
     private const val CURRENT = 0xFF55FF55.toInt()
     private const val UPCOMING = 0xFFAAAAAA.toInt()
     private const val LINE = 0xFFFFFF55.toInt()
+    /** Areas (e.g. where to dig down) get their own colour so they never look like a target block. */
+    private const val AREA = 0xFF55FFFF.toInt()
     private const val BEAM_HEIGHT = 30.0
 
     fun render(context: LevelRenderContext) {
@@ -34,6 +36,12 @@ object WorldRenderer {
             for (step in view.upcoming.take(3)) {
                 guide.positionOf(step)?.let { box(context, it, UPCOMING, 2f) }
             }
+        }
+
+        current.area?.let { area ->
+            box(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
+                area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA, 4f)
+            label(context, current.label, Vec3((area.minX + area.maxX + 1) / 2.0, area.maxY + 2.2, (area.minZ + area.maxZ + 1) / 2.0))
         }
 
         val pos = guide.positionOf(current) ?: return
@@ -51,15 +59,22 @@ object WorldRenderer {
 
     private fun camera(): Vec3 = F7GuideMod.mc.gameRenderer.mainCamera().position()
 
-    private fun box(context: LevelRenderContext, pos: BlockPos3, rgba: Int, width: Float) {
+    private fun box(context: LevelRenderContext, pos: BlockPos3, rgba: Int, width: Float) =
+        box(context, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), pos.x + 1.0, pos.y + 1.0, pos.z + 1.0, rgba, width)
+
+    private fun box(
+        context: LevelRenderContext,
+        minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double,
+        rgba: Int, width: Float,
+    ) {
         val cam = camera()
         val e = 0.02
-        val x0 = (pos.x - e - cam.x).toFloat()
-        val y0 = (pos.y - e - cam.y).toFloat()
-        val z0 = (pos.z - e - cam.z).toFloat()
-        val x1 = (pos.x + 1 + e - cam.x).toFloat()
-        val y1 = (pos.y + 1 + e - cam.y).toFloat()
-        val z1 = (pos.z + 1 + e - cam.z).toFloat()
+        val x0 = (minX - e - cam.x).toFloat()
+        val y0 = (minY - e - cam.y).toFloat()
+        val z0 = (minZ - e - cam.z).toFloat()
+        val x1 = (maxX + e - cam.x).toFloat()
+        val y1 = (maxY + e - cam.y).toFloat()
+        val z1 = (maxZ + e - cam.z).toFloat()
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.LINES) { pose, buffer ->
             line(pose, buffer, x0, y0, z0, x1, y0, z0, rgba, width)
             line(pose, buffer, x1, y0, z0, x1, y0, z1, rgba, width)

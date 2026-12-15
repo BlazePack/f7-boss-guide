@@ -64,7 +64,10 @@
       "WITHER_KING": [ { "do": "INFO", "label": "Berserk team dragons: Orange > Green > Red > Blue > Purple" } ]
     },
     "HEALER": {
-      "MAXOR": [ { "do": "INFO", "label": "Go to P3 for predev (Simon Says)" } ],
+      "MAXOR": [
+        { "do": "HOLD", "pos": [50, 224, 39], "leaps": 2, "label": "Stand here for the Crystal Spirit leaps" },
+        { "do": "INFO", "from": [78, 221, 36], "to": [69, 221, 49], "label": "Mine down here into Storm" }
+      ],
       "STORM": [
         { "do": "OBJECTIVE", "target": "S1.DEV", "label": "Predev: Simon Says" },
         { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
