@@ -23,6 +23,12 @@ enum class StepAction {
      * placed [StratStep.crystalRounds] times.
      */
     HOLD,
+
+    /**
+     * Mine through the highlighted [StratStep.areas] (e.g. dig down from Maxor into Storm).
+     * Done once you are below the lowest area, i.e. you dropped through.
+     */
+    DIG,
 }
 
 /** What ends a [StepAction.HOLD] step. A player setting, not part of the strat pack. */
@@ -58,13 +64,20 @@ data class StratStep(
     val leaps: Int = 0,
     /** HOLD: how many times both Maxor crystals must be placed ([HoldUntil.CRYSTALS]). */
     val crystalRounds: Int = 0,
-    /** Optional area to highlight in its own colour (e.g. where to dig down). */
-    val area: Area? = null,
+    /** Areas to highlight in their own colour (e.g. where to dig). */
+    val areas: List<Area> = emptyList(),
+    /**
+     * Last phase this step belongs to. A route can span phases ("MAXOR..STORM") when the player
+     * moves on by their own progress rather than the boss's, like the healer digging into Storm
+     * while Maxor is still alive.
+     */
+    val phaseEnd: Phase = phase,
 ) {
     val key: String get() = "${clazz.name}:${phase.name}:$section:$order"
 }
 
 data class StratPack(val id: String, val name: String, val steps: List<StratStep>) {
     fun stepsFor(clazz: DungeonClass, phase: Phase, section: Int): List<StratStep> =
-        steps.filter { it.clazz == clazz && it.phase == phase && it.section == section }.sortedBy { it.order }
+        steps.filter { it.clazz == clazz && phase.ordinal in it.phase.ordinal..it.phaseEnd.ordinal && it.section == section }
+            .sortedBy { it.order }
 }

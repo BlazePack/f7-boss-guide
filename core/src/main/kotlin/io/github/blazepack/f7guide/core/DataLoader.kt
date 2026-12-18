@@ -23,7 +23,8 @@ object DataLoader {
      * Strat pack format:
      * { "id", "name", "routes": { "TANK": { "TERMINALS:1": [ step, ... ], "STORM": [ ... ] } } }
      * where a step is { "do": "OBJECTIVE|GOTO|LEAP|SWAP|INFO", "label", "target"?, "pos"?, "radius"?, "leapTo"?, "item"?,
-     * "leaps"? + "crystalRounds"? (HOLD), "from"? + "to"? (an area to highlight, both corners included) }.
+     * "leaps"? + "crystalRounds"? (HOLD), "areas"? or "from"? + "to"? (areas to highlight, corners included) }.
+     * A slot key may span phases, "MAXOR..STORM": one route the player follows at their own pace.
      * Order inside a list is the order to do things in.
      */
     fun stratPack(reader: Reader): StratPack {
@@ -33,7 +34,10 @@ object DataLoader {
             val clazz = DungeonClass.valueOf(className)
             for ((slot, list) in slots.asJsonObject.entrySet()) {
                 val parts = slot.split(':')
-                val phase = Phase.valueOf(parts[0])
+                // "MAXOR..STORM" = one route that carries on across those phases.
+                val range = parts[0].split("..")
+                val phase = Phase.valueOf(range[0])
+                val phaseEnd = Phase.valueOf(range.getOrElse(1) { range[0] })
                 val section = parts.getOrNull(1)?.toInt() ?: 0
                 list.asJsonArray.forEachIndexed { i, el ->
                     val o = el.asJsonObject
@@ -51,13 +55,29 @@ object DataLoader {
                         item = o.get("item")?.asString,
                         leaps = o.get("leaps")?.asInt ?: 0,
                         crystalRounds = o.get("crystalRounds")?.asInt ?: 0,
-                        area = pos(o, "from")?.let { from -> pos(o, "to")?.let { to -> Area(from, to) } },
+                        areas = areas(o),
+                        phaseEnd = phaseEnd,
                     )
                 }
             }
         }
         return StratPack(root.get("id").asString, root.get("name").asString, steps)
     }
+
+    /** "areas": [ [[x,y,z],[x,y,z]], ... ] (corners included), or a single "from" + "to". */
+    private fun areas(o: JsonObject): List<Area> {
+        o.getAsJsonArray("areas")?.let { list ->
+            return list.map { el ->
+                val c = el.asJsonArray
+                Area(blockPos(c[0].asJsonArray), blockPos(c[1].asJsonArray))
+            }
+        }
+        val from = pos(o, "from") ?: return emptyList()
+        val to = pos(o, "to") ?: return emptyList()
+        return listOf(Area(from, to))
+    }
+
+    private fun blockPos(a: com.google.gson.JsonArray) = BlockPos3(a[0].asInt, a[1].asInt, a[2].asInt)
 
     private fun pos(o: JsonObject, key: String): BlockPos3? {
         val a = o.getAsJsonArray(key) ?: return null

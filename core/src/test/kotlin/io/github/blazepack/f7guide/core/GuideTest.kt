@@ -97,7 +97,7 @@ class GuideTest {
         assertTrue(guide.onLeapToMe(v.current, 50.5, 224.0, 39.5))
         assertEquals(StepAction.HOLD, view(50.5, 39.5).current!!.action, "one leap is not enough")
         assertTrue(guide.onLeapToMe(v.current, 50.5, 224.0, 39.5))
-        assertEquals(Area(BlockPos3(78, 221, 36), BlockPos3(69, 221, 49)), view(50.5, 39.5).current!!.area)
+        assertEquals(listOf(Area(BlockPos3(78, 220, 36), BlockPos3(69, 220, 49))), view(50.5, 39.5).current!!.areas)
 
         guide.onPhaseChanged()
         assertEquals(0, guide.leapsToMe)
@@ -123,6 +123,34 @@ class GuideTest {
         tracker.onChat("§a1§a/2 Energy Crystals are now active!", 30)
         tracker.onChat("§a2§a/2 Energy Crystals are now active!", 40)
         assertEquals(2, tracker.crystalRounds)
-        assertTrue(view().current!!.area != null)
+        assertEquals(StepAction.DIG, view().current!!.action)
+    }
+
+    @Test
+    fun `healer route carries on into Storm at the healer's own pace`() {
+        val tracker = BossTracker()
+        tracker.onChat("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0)
+        val progress = ObjectiveProgress(table)
+        val guide = Guide(pack, table)
+        val at = { x: Double, y: Double, z: Double -> guide.view(DungeonClass.HEALER, tracker, progress, x, y, z) }
+
+        at(50.5, 224.0, 39.5).current.let { guide.onLeapToMe(it, 50.5, 224.0, 39.5); guide.onLeapToMe(it, 50.5, 224.0, 39.5) }
+        assertEquals("Mine down here into Storm", at(73.5, 221.0, 42.5).current!!.label)
+
+        // Dropped through the Maxor floor while Maxor is still alive: the Storm dig shows.
+        var v = at(73.5, 200.0, 42.5)
+        assertEquals(Phase.MAXOR, tracker.phase)
+        assertEquals(2, v.current!!.areas.size, "tunnel + shaft")
+        assertEquals(147, v.current!!.areas.minOf { it.minY })
+
+        // Storm starting doesn't reset the route.
+        tracker.onChat("[BOSS] Storm: Pathetic Maxor, just like expected.", 100)
+        v = at(19.5, 167.0, 72.5)
+        assertEquals(2, v.current!!.areas.size)
+
+        // Fell out of the bottom of the shaft: go to the arrows device.
+        v = at(12.5, 140.0, 72.5)
+        assertEquals(BlockPos3(3, 119, 77), v.current!!.pos)
+        assertEquals("Go here to set up the arrows device", v.current!!.label)
     }
 }
