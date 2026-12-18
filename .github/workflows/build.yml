@@ -29,7 +29,12 @@ jobs:
                    io/github/blazepack/f7guide/boot/UpdateHelper.class \
                    io/github/blazepack/f7guide/GuideModuleImpl.class \
                    io/github/blazepack/f7guide/core/BossTracker.class \
-                   assets/f7guide/strats/default.json; do
+                   assets/f7guide/strats/default.json \
+                   assets/f7guide/gear/healer.json \
+                   io/github/blazepack/f7guide/gear/GearScreen.class \
+                   io/github/blazepack/f7guide/boot/UiPipelines.class \
+                   assets/f7guide/shaders/core/round_rect.vsh \
+                   assets/f7guide/shaders/include/round_rect.glsl; do
             grep -q " $f$" contents.txt || { echo "missing $f in $jar" >&2; exit 1; }
           done
           if grep -q "META-INF/jars/" contents.txt; then echo "core must be packed as classes, not a nested jar" >&2; exit 1; fi

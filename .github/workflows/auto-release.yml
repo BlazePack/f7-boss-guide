@@ -1,0 +1,55 @@
+name: auto-release
+# Publishes a release when mod_version in gradle.properties is bumped on the working branch, so
+# a new version ships by pushing a commit (no manual tag). If the tag already exists, nothing happens.
+on:
+  push:
+    branches: ['claude/project-thread-ief48g']
+    paths: ['gradle.properties']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: version from gradle.properties
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "v$version already exists, nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: gradle/actions/wrapper-validation@v4
+        if: steps.v.outputs.skip != 'true'
+
+      - uses: actions/setup-java@v4
+        if: steps.v.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.v.outputs.skip != 'true'
+
+      - name: build and test
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build -Pmod_version=${{ steps.v.outputs.version }}
+
+      - name: publish the release with the jar
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.v.outputs.version }}"
+          jars=$(ls build/libs/*.jar | grep -v -- '-sources.jar$')
+          gh release create "$tag" --target "${{ github.sha }}" --title "$tag" --generate-notes $jars

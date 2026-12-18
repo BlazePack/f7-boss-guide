@@ -26,6 +26,10 @@ class BossTracker(var masterMode: Boolean = false) {
     var dragonsKilled: Int = 0
         private set
 
+    /** Maxor: how many times both Energy Crystals have been placed ("2/2 ... active"). */
+    var crystalRounds: Int = 0
+        private set
+
     fun reset() {
         phase = Phase.NONE
         section = 0
@@ -33,6 +37,7 @@ class BossTracker(var masterMode: Boolean = false) {
         sectionTotal = 0
         gateDestroyed = false
         dragonsKilled = 0
+        crystalRounds = 0
         goldorTicks.stop()
         stormPadTimer.stop()
         necronTimer.stop()
@@ -53,6 +58,11 @@ class BossTracker(var masterMode: Boolean = false) {
                 stormPadTimer.start(tick, STORM_PAD_TICKS)
             }
             ChatTriggers.STORM_PAD_CALL.matches(line) -> events += BossEvent.StormPadCall
+            ChatTriggers.CRYSTALS_ACTIVE.matches(line) && phase == Phase.MAXOR -> {
+                val placed = ChatTriggers.CRYSTALS_ACTIVE.matchEntire(line)!!.groups["placed"]!!.value.toInt()
+                if (placed == 2) crystalRounds++
+                events += BossEvent.CrystalPlaced(placed, crystalRounds)
+            }
             ChatTriggers.STORM_DEAD.matches(line) -> {
                 setPhase(Phase.TERMINALS, events)
                 startSection(1, events)
@@ -109,9 +119,9 @@ class BossTracker(var masterMode: Boolean = false) {
         // Predev (healer doing the S1 device during Storm) counts too.
         if (phase != Phase.TERMINALS && phase != Phase.STORM) return
         val groups = match.groups
-        val kind = when {
-            groups["c"] != null -> ObjectiveKind.DEVICE
-            groups["a"]?.value == "lever" -> ObjectiveKind.LEVER
+        val kind = when (groups["kind"]!!.value) {
+            "device" -> ObjectiveKind.DEVICE
+            "lever" -> ObjectiveKind.LEVER
             else -> ObjectiveKind.TERMINAL
         }
         val done = groups["done"]!!.value.toInt()

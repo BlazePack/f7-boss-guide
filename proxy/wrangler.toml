@@ -1,0 +1,7 @@
+# Cloudflare Worker for the F7 Boss Guide profile proxy. See proxy/README.md.
+name = "f7guide-proxy"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# After buying a domain on Cloudflare, uncomment and set it (e.g. api.yourdomain.com):
+routes = [{ pattern = "m7guide.dev", custom_domain = true }]

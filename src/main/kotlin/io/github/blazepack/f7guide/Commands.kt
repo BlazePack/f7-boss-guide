@@ -6,6 +6,10 @@ import com.mojang.brigadier.context.CommandContext
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.RecordEntry
+import io.github.blazepack.f7guide.gear.GearScreen
+import io.github.blazepack.f7guide.gear.GearSheets
+import io.github.blazepack.f7guide.gear.ItemScanner
+import io.github.blazepack.f7guide.gear.ProfileApi
 import com.mojang.brigadier.CommandDispatcher
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
@@ -33,14 +37,19 @@ object Commands {
         dispatcher = CommandDispatcher<FabricClientCommandSource>().apply {
             register(
                 literal("f7guide")
-                    .executes { it.reply(F7GuideMod.statusText()) }
+                    .executes { openGear(it, null) }
                     .then(literal("status").executes { it.reply(F7GuideMod.statusText()) })
                     .then(literal("testmode")
                         .then(literal("on").executes { setTestMode(it, true) })
                         .then(literal("off").executes { setTestMode(it, false) }))
                     .then(literal("class")
                         .then(literal("auto").executes { setClass(it, null) })
-                        .then(argument("name", StringArgumentType.word()).executes {
+                        .then(argument("name", StringArgumentType.word())
+                            .suggests { _, b ->
+                                listOf("archer", "berserk", "healer", "mage", "tank").filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes {
                             setClass(it, StringArgumentType.getString(it, "name"))
                         }))
                     .then(literal("floor")
@@ -89,23 +98,51 @@ object Commands {
                     .then(literal("guide")
                         .then(literal("on").executes { toggle(it, "Guide", true) { v -> F7GuideMod.config.guide = v } })
                         .then(literal("off").executes { toggle(it, "Guide", false) { v -> F7GuideMod.config.guide = v } }))
-                    .then(literal("line")
-                        .then(literal("on").executes { toggle(it, "Line to target", true) { v -> F7GuideMod.config.lineToTarget = v } })
-                        .then(literal("off").executes { toggle(it, "Line to target", false) { v -> F7GuideMod.config.lineToTarget = v } }))
                     .then(literal("upcoming")
                         .then(literal("on").executes { toggle(it, "Upcoming boxes", true) { v -> F7GuideMod.config.showUpcoming = v } })
                         .then(literal("off").executes { toggle(it, "Upcoming boxes", false) { v -> F7GuideMod.config.showUpcoming = v } }))
                     .then(literal("alerts")
                         .then(literal("on").executes { toggle(it, "Alerts", true) { v -> F7GuideMod.config.alerts = v } })
                         .then(literal("off").executes { toggle(it, "Alerts", false) { v -> F7GuideMod.config.alerts = v } }))
+                    .then(literal("dungeonhud")
+                        .then(literal("move").executes {
+                            F7GuideMod.pendingScreen = { F7GuideMod.mc.setScreenAndShow(HudEditScreen()) }
+                            1
+                        })
+                        .then(literal("on").executes { toggle(it, "Dungeon card", true) { v -> F7GuideMod.config.dungeonHud = v } })
+                        .then(literal("off").executes { toggle(it, "Dungeon card", false) { v -> F7GuideMod.config.dungeonHud = v } }))
                     .then(literal("skip").executes {
                         val step = Guidance.skipCurrent()
                         it.reply(if (step != null) "Skipped: ${step.label}" else "No current step.")
                     })
+                    .then(literal("gear")
+                        .executes { openGear(it, null) }
+                        .then(literal("reload").executes { it.reply("Loaded ${GearSheets.reload()} gear lists.") })
+                        .then(literal("refresh").executes {
+                            ProfileApi.refresh(maxAgeMs = 0, tell = true)
+                            it.reply("Reading your profile from the Hypixel API...")
+                        })
+                        .then(literal("forget").executes {
+                            ItemScanner.clear()
+                            it.reply("Forgot every scanned item. Open your menus again to rescan.")
+                        })
+                        .then(argument("class", StringArgumentType.word())
+                            .suggests { _, b ->
+                                GearSheets.classes.map { c -> c.name.lowercase() }.filter { n -> n.startsWith(b.remainingLowerCase) }.forEach { n -> b.suggest(n) }
+                                b.buildFuture()
+                            }
+                            .executes { openGear(it, StringArgumentType.getString(it, "class")) }))
                     .then(literal("strat")
                         .then(literal("reload").executes { it.reply("Loaded strat pack: ${Guidance.reloadPack()}") }))
             )
         }
+    }
+
+    private fun openGear(ctx: CommandContext<FabricClientCommandSource>, name: String?): Int {
+        val clazz = name?.let { DungeonClass.parse(it) }
+        if (clazz == DungeonClass.UNKNOWN) return ctx.reply("§cUnknown class '$name'. Use archer, berserk, healer, mage or tank.")
+        F7GuideMod.pendingScreen = { GearScreen.open(clazz) }
+        return 1
     }
 
     private fun setTestMode(ctx: CommandContext<FabricClientCommandSource>, on: Boolean): Int {

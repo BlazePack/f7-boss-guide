@@ -15,11 +15,12 @@ object GuideHud {
 
     fun render(graphics: GuiGraphicsExtractor, delta: DeltaTracker) {
         if (F7GuideMod.config.debugHud) DebugHud.render(graphics, delta)
+        DungeonHud.render(graphics)
         if (!F7GuideMod.active) return
         val view = Guidance.view ?: return
         val font = F7GuideMod.mc.font
         val x = 4
-        var y = if (F7GuideMod.config.debugHud) 90 else 4
+        var y = if (F7GuideMod.config.debugHud) 90 else if (DungeonHud.visible() && !DungeonHud.moved()) 6 + DungeonHud.HEIGHT + 6 else 4
 
         val where = if (view.phase == Phase.TERMINALS) "${view.phase.label} · S${view.section}" else view.phase.label
         graphics.text(font, "F7 Guide · ${view.clazz.name.lowercase().replaceFirstChar { it.uppercase() }} · $where", x, y, GOLD, true)
@@ -41,6 +42,13 @@ object GuideHud {
     private fun describe(step: StratStep): String = when (step.action) {
         StepAction.LEAP -> step.label + (Guidance.leapTargetName(step)?.let { " ($it)" } ?: "")
         StepAction.OBJECTIVE, StepAction.GOTO -> step.label + distanceText(step)
+        StepAction.HOLD -> {
+            val parts = buildList {
+                if (step.leaps > 0) add("leaps ${minOf(Guidance.guide.leapsToMe, step.leaps)}/${step.leaps}")
+                if (step.crystalRounds > 0) add("crystals ${minOf(F7GuideMod.tracker.crystalRounds, step.crystalRounds)}/${step.crystalRounds}")
+            }
+            "${step.label} · ${parts.joinToString(" or ")}${distanceText(step)}"
+        }
         else -> step.label
     }
 

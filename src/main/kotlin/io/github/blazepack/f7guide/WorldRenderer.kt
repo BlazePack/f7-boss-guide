@@ -2,7 +2,10 @@ package io.github.blazepack.f7guide
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
+import io.github.blazepack.f7guide.boot.WorldPipelines
+import io.github.blazepack.f7guide.core.Area
 import io.github.blazepack.f7guide.core.BlockPos3
+import net.minecraft.core.BlockPos
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.rendertype.RenderTypes
@@ -12,8 +15,9 @@ import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.Vec3
 
 /**
- * Draws the guide in the world: a box and a tall marker on your current target, dim boxes on
- * later targets, a floating label, and (opt-in) a line from you to the target.
+ * Draws the guide in the world: a box on your current target, dim boxes on later targets,
+ * areas outlined in aqua with every block still to mine tinted aqua, and a floating label. No lines or beams: Roi asked for lines only
+ * where he explicitly wants them.
  *
  * Everything is depth tested: nothing is drawn through walls. Line drawing follows Odin's
  * RenderUtils (BSD-3-Clause).
@@ -21,8 +25,10 @@ import net.minecraft.world.phys.Vec3
 object WorldRenderer {
     private const val CURRENT = 0xFF55FF55.toInt()
     private const val UPCOMING = 0xFFAAAAAA.toInt()
-    private const val LINE = 0xFFFFFF55.toInt()
-    private const val BEAM_HEIGHT = 30.0
+    /** Areas (e.g. where to dig down) get their own colour so they never look like a target block. */
+    private const val AREA = 0xFF55FFFF.toInt()
+    /** Same aqua, see-through, filling the blocks to mine. */
+    private const val AREA_FILL = 0x6055FFFF
 
     fun render(context: LevelRenderContext) {
         if (!F7GuideMod.active) return
@@ -36,30 +42,51 @@ object WorldRenderer {
             }
         }
 
-        val pos = guide.positionOf(current) ?: return
-        box(context, pos, CURRENT, 4f)
-        val cx = pos.x + 0.5
-        val cz = pos.z + 0.5
-        lines(context, listOf(Vec3(cx, pos.y + 1.0, cz), Vec3(cx, pos.y + 1.0 + BEAM_HEIGHT, cz)), CURRENT, 3f)
-        label(context, current.label, Vec3(cx, pos.y + 2.2, cz))
+        // Outlines first, so a problem with the fill can never hide them.
+        for (area in current.areas) {
+            box(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
+                area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA, 4f)
+        }
+        current.areas.firstOrNull()?.let { area ->
+            label(context, current.label, Vec3((area.minX + area.maxX + 1) / 2.0, area.maxY + 2.2, (area.minZ + area.maxZ + 1) / 2.0))
+        }
 
-        if (F7GuideMod.config.lineToTarget) {
-            val player = F7GuideMod.mc.player ?: return
-            lines(context, listOf(Vec3(player.x, player.y + 0.1, player.z), Vec3(cx, pos.y + 0.5, cz)), LINE, 2f)
+        guide.positionOf(current)?.let { pos ->
+            box(context, pos, CURRENT, 4f)
+            label(context, current.label, Vec3(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5))
+        }
+
+        if (current.areas.isNotEmpty() && fillWorks) {
+            try {
+                fillBlocks(context, current.areas, AREA_FILL)
+            } catch (t: Throwable) {
+                // E.g. an old loader after a live update: keep the outlines, stop trying the fill.
+                fillWorks = false
+                F7GuideMod.logger.warn("F7 Guide: area fill disabled", t)
+            }
         }
     }
 
+    private var fillWorks = true
+
     private fun camera(): Vec3 = F7GuideMod.mc.gameRenderer.mainCamera().position()
 
-    private fun box(context: LevelRenderContext, pos: BlockPos3, rgba: Int, width: Float) {
+    private fun box(context: LevelRenderContext, pos: BlockPos3, rgba: Int, width: Float) =
+        box(context, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), pos.x + 1.0, pos.y + 1.0, pos.z + 1.0, rgba, width)
+
+    private fun box(
+        context: LevelRenderContext,
+        minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double,
+        rgba: Int, width: Float,
+    ) {
         val cam = camera()
         val e = 0.02
-        val x0 = (pos.x - e - cam.x).toFloat()
-        val y0 = (pos.y - e - cam.y).toFloat()
-        val z0 = (pos.z - e - cam.z).toFloat()
-        val x1 = (pos.x + 1 + e - cam.x).toFloat()
-        val y1 = (pos.y + 1 + e - cam.y).toFloat()
-        val z1 = (pos.z + 1 + e - cam.z).toFloat()
+        val x0 = (minX - e - cam.x).toFloat()
+        val y0 = (minY - e - cam.y).toFloat()
+        val z0 = (minZ - e - cam.z).toFloat()
+        val x1 = (maxX + e - cam.x).toFloat()
+        val y1 = (maxY + e - cam.y).toFloat()
+        val z1 = (maxZ + e - cam.z).toFloat()
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.LINES) { pose, buffer ->
             line(pose, buffer, x0, y0, z0, x1, y0, z0, rgba, width)
             line(pose, buffer, x1, y0, z0, x1, y0, z1, rgba, width)
@@ -76,15 +103,40 @@ object WorldRenderer {
         }
     }
 
-    private fun lines(context: LevelRenderContext, points: List<Vec3>, rgba: Int, width: Float) {
-        if (points.size < 2) return
+    /**
+     * Tints every block in the areas that is still there (not yet mined) as its own see-through
+     * teal block. Faces shared by two such blocks are skipped, so you see the outside of what is
+     * left to mine, and each face sits a hair outside its block so the block can't hide it. Mined
+     * (air) blocks are left clear so you can see where you are. Drawn in our own quads pipeline
+     * (boot/WorldPipelines.kt), depth tested, culling off.
+     */
+    private fun fillBlocks(context: LevelRenderContext, areas: List<Area>, rgba: Int) {
+        val level = F7GuideMod.mc.level ?: return
+        val solid = HashSet<Long>()
+        val cursor = BlockPos.MutableBlockPos()
+        for (a in areas) for (x in a.minX..a.maxX) for (y in a.minY..a.maxY) for (z in a.minZ..a.maxZ) {
+            if (!level.getBlockState(cursor.set(x, y, z)).isAir) solid.add(BlockPos.asLong(x, y, z))
+        }
+        if (solid.isEmpty()) return
         val cam = camera()
-        val rel = points.map { Triple((it.x - cam.x).toFloat(), (it.y - cam.y).toFloat(), (it.z - cam.z).toFloat()) }
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.LINES) { pose, buffer ->
-            for (i in 0 until rel.size - 1) {
-                val (ax, ay, az) = rel[i]
-                val (bx, by, bz) = rel[i + 1]
-                line(pose, buffer, ax, ay, az, bx, by, bz, rgba, width)
+        val e = 0.005
+        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), WorldPipelines.QUADS_TRANSLUCENT) { pose, buffer ->
+            fun v(x: Double, y: Double, z: Double) {
+                buffer.addVertex(pose, (x - cam.x).toFloat(), (y - cam.y).toFloat(), (z - cam.z).toFloat()).setColor(rgba)
+            }
+            for (key in solid) {
+                val bx = BlockPos.getX(key)
+                val by = BlockPos.getY(key)
+                val bz = BlockPos.getZ(key)
+                val x0 = bx - e; val y0 = by - e; val z0 = bz - e
+                val x1 = bx + 1 + e; val y1 = by + 1 + e; val z1 = bz + 1 + e
+                fun open(dx: Int, dy: Int, dz: Int) = !solid.contains(BlockPos.asLong(bx + dx, by + dy, bz + dz))
+                if (open(-1, 0, 0)) { v(x0, y0, z0); v(x0, y0, z1); v(x0, y1, z1); v(x0, y1, z0) }
+                if (open(1, 0, 0)) { v(x1, y0, z1); v(x1, y0, z0); v(x1, y1, z0); v(x1, y1, z1) }
+                if (open(0, 0, -1)) { v(x0, y0, z0); v(x0, y1, z0); v(x1, y1, z0); v(x1, y0, z0) }
+                if (open(0, 0, 1)) { v(x1, y0, z1); v(x1, y1, z1); v(x0, y1, z1); v(x0, y0, z1) }
+                if (open(0, -1, 0)) { v(x0, y0, z0); v(x1, y0, z0); v(x1, y0, z1); v(x0, y0, z1) }
+                if (open(0, 1, 0)) { v(x0, y1, z1); v(x1, y1, z1); v(x1, y1, z0); v(x0, y1, z0) }
             }
         }
     }
