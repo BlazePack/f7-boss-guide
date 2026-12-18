@@ -18,9 +18,9 @@ enum class StepAction {
     INFO,
 
     /**
-     * Stand on a spot ([StratStep.pos]) until the [HoldUntil] condition the player picked is met:
-     * [StratStep.leaps] teammates have Spirit Leaped onto you, or both Maxor crystals have been
-     * placed [StratStep.crystalRounds] times.
+     * Stand on a spot ([StratStep.pos]) until whichever comes first: [StratStep.leaps] teammates
+     * have Spirit Leaped onto you, or both Maxor crystals have been placed [StratStep.crystalRounds]
+     * times. Either alone is enough, so one missed signal doesn't leave you stuck.
      */
     HOLD,
 
@@ -30,9 +30,6 @@ enum class StepAction {
      */
     DIG,
 }
-
-/** What ends a [StepAction.HOLD] step. A player setting, not part of the strat pack. */
-enum class HoldUntil { LEAPS, CRYSTALS }
 
 /** A block area, both corners included (any two opposite corners, in any order). */
 data class Area(val a: BlockPos3, val b: BlockPos3) {
@@ -60,9 +57,9 @@ data class StratStep(
     val radius: Double = 3.0,
     val leapTo: DungeonClass? = null,
     val item: String? = null,
-    /** HOLD: how many teammate leaps to you end the step ([HoldUntil.LEAPS]). */
+    /** HOLD: how many teammate leaps onto you end the step (0 = not used). */
     val leaps: Int = 0,
-    /** HOLD: how many times both Maxor crystals must be placed ([HoldUntil.CRYSTALS]). */
+    /** HOLD: how many times both Maxor crystals must be placed to end the step (0 = not used). */
     val crystalRounds: Int = 0,
     /** Areas to highlight in their own colour (e.g. where to dig). */
     val areas: List<Area> = emptyList(),

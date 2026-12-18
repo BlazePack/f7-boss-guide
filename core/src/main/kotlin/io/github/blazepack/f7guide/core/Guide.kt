@@ -28,9 +28,6 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
         leapsToMe = 0
     }
 
-    /** What ends a HOLD step; the player picks it (/f7guide holduntil). */
-    var holdUntil: HoldUntil = HoldUntil.LEAPS
-
     /**
      * A teammate Spirit Leaped onto you. Only counts while your current step is a HOLD and you are
      * on its spot: players also teleport onto you when the party enters the boss room, and those
@@ -44,11 +41,10 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
         return true
     }
 
-    /** Progress of a HOLD step as (done, needed) for the chosen [holdUntil]. */
-    fun holdProgress(step: StratStep, tracker: BossTracker): Pair<Int, Int> = when (holdUntil) {
-        HoldUntil.LEAPS -> minOf(leapsToMe, step.leaps) to step.leaps
-        HoldUntil.CRYSTALS -> minOf(tracker.crystalRounds, step.crystalRounds) to step.crystalRounds
-    }
+    /** A HOLD step ends on whichever comes first: enough leaps onto you, or enough crystal rounds. */
+    fun holdMet(step: StratStep, tracker: BossTracker): Boolean =
+        (step.leaps > 0 && leapsToMe >= step.leaps) ||
+            (step.crystalRounds > 0 && tracker.crystalRounds >= step.crystalRounds)
 
     /** Leap counts are per phase. */
     fun onPhaseChanged() {
@@ -79,7 +75,7 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
             val met = when (step.action) {
                 StepAction.OBJECTIVE -> step.target?.let(progress::isDone) ?: false
                 StepAction.GOTO -> step.pos?.let { it.distSq(px, py, pz) <= step.radius * step.radius } ?: false
-                StepAction.HOLD -> holdProgress(step, tracker).let { (done, needed) -> needed > 0 && done >= needed }
+                StepAction.HOLD -> holdMet(step, tracker)
                 StepAction.DIG -> step.areas.isNotEmpty() && py < step.areas.minOf { it.minY }
                 else -> false
             }

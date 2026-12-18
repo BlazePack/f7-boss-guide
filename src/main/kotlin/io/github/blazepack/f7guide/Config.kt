@@ -24,12 +24,6 @@ class Config {
     /** Show the per-class guide (HUD panel, target box, labels). */
     var guide: Boolean = true
 
-    /**
-     * What ends a "stand here" (HOLD) step, e.g. the healer's spot in Maxor: "LEAPS" (the second
-     * Spirit Leap onto you) or "CRYSTALS" (both crystals placed for the second time).
-     */
-    var holdUntil: String = "LEAPS"
-
     /** Dim boxes on your later targets in this section. */
     var showUpcoming: Boolean = true
 

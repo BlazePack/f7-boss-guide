@@ -74,7 +74,6 @@ Outside Hypixel the mod is off unless you turn on test mode. Practice servers ma
 | `/f7guide reset` | Clear the boss state |
 | `/f7guide hud on` / `off` | Show or hide the raw debug readout |
 | `/f7guide guide on` / `off` | Show or hide the guide |
-| `/f7guide holduntil leaps` / `crystals` | When a "stand here" step ends (healer in Maxor): the second Spirit Leap onto you, or both crystals placed for the second time |
 | `/f7guide upcoming on` / `off` | Dim boxes on your next targets |
 | `/f7guide alerts on` / `off` | Title + sound when your step changes |
 | `/f7guide skip` | Skip the current step |
