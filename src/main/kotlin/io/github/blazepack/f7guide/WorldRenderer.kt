@@ -12,8 +12,8 @@ import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.Vec3
 
 /**
- * Draws the guide in the world: a box on your current target, dim boxes on later targets, a
- * coloured outline for areas, and a floating label. No lines or beams: Roi asked for lines only
+ * Draws the guide in the world: a box on your current target, dim boxes on later targets,
+ * areas filled and outlined in aqua (the blocks to mine), and a floating label. No lines or beams: Roi asked for lines only
  * where he explicitly wants them.
  *
  * Everything is depth tested: nothing is drawn through walls. Line drawing follows Odin's
@@ -24,6 +24,8 @@ object WorldRenderer {
     private const val UPCOMING = 0xFFAAAAAA.toInt()
     /** Areas (e.g. where to dig down) get their own colour so they never look like a target block. */
     private const val AREA = 0xFF55FFFF.toInt()
+    /** Same aqua, see-through, filling the blocks to mine. */
+    private const val AREA_FILL = 0x6055FFFF
 
     fun render(context: LevelRenderContext) {
         if (!F7GuideMod.active) return
@@ -38,6 +40,8 @@ object WorldRenderer {
         }
 
         for (area in current.areas) {
+            filledBox(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
+                area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA_FILL)
             box(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
                 area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA, 4f)
         }
@@ -81,6 +85,40 @@ object WorldRenderer {
             line(pose, buffer, x1, y0, z0, x1, y1, z0, rgba, width)
             line(pose, buffer, x1, y0, z1, x1, y1, z1, rgba, width)
             line(pose, buffer, x0, y0, z1, x0, y1, z1, rgba, width)
+        }
+    }
+
+    /**
+     * See-through filled cuboid, depth tested. Every face is sent in both windings so it shows from
+     * inside the area too (you stand in the tunnel you are mining). Quad layout follows Odin's
+     * RenderUtils (BSD-3-Clause).
+     */
+    private fun filledBox(
+        context: LevelRenderContext,
+        minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double,
+        rgba: Int,
+    ) {
+        val cam = camera()
+        val e = 0.01
+        val x0 = (minX - e - cam.x).toFloat()
+        val y0 = (minY - e - cam.y).toFloat()
+        val z0 = (minZ - e - cam.z).toFloat()
+        val x1 = (maxX + e - cam.x).toFloat()
+        val y1 = (maxY + e - cam.y).toFloat()
+        val z1 = (maxZ + e - cam.z).toFloat()
+        val faces = arrayOf(
+            floatArrayOf(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0),
+            floatArrayOf(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1),
+            floatArrayOf(x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0),
+            floatArrayOf(x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1),
+            floatArrayOf(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1),
+            floatArrayOf(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0),
+        )
+        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugFilledBox()) { pose, buffer ->
+            for (f in faces) {
+                for (i in 0 until 4) buffer.addVertex(pose, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(rgba)
+                for (i in 3 downTo 0) buffer.addVertex(pose, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(rgba)
+            }
         }
     }
 
