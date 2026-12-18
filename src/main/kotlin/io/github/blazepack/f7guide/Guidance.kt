@@ -5,7 +5,6 @@ import io.github.blazepack.f7guide.core.DataLoader
 import io.github.blazepack.f7guide.core.DungeonClass
 import io.github.blazepack.f7guide.core.Guide
 import io.github.blazepack.f7guide.core.GuideView
-import io.github.blazepack.f7guide.core.HoldUntil
 import io.github.blazepack.f7guide.core.ObjectiveProgress
 import io.github.blazepack.f7guide.core.Phase
 import io.github.blazepack.f7guide.core.StepAction
@@ -35,12 +34,6 @@ object Guidance {
     fun init() {
         progress = ObjectiveProgress(F7GuideMod.objectives)
         guide = Guide(loadPack(), F7GuideMod.objectives)
-        applyConfig()
-    }
-
-    fun applyConfig() {
-        guide.holdUntil = HoldUntil.entries.firstOrNull { it.name.equals(F7GuideMod.config.holdUntil, ignoreCase = true) }
-            ?: HoldUntil.LEAPS
     }
 
     fun loadPack(): StratPack {

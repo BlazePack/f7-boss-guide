@@ -104,22 +104,21 @@ class GuideTest {
     }
 
     @Test
-    fun `healer hold can end on the second crystal round instead`() {
+    fun `healer hold also ends on the second crystal round, whichever comes first`() {
         val tracker = BossTracker()
         tracker.onChat("[BOSS] Maxor: WELL WELL WELL, LOOK WHO'S HERE!", 0)
         val progress = ObjectiveProgress(table)
-        val guide = Guide(pack, table).apply { holdUntil = HoldUntil.CRYSTALS }
+        val guide = Guide(pack, table)
         val view = { guide.view(DungeonClass.HEALER, tracker, progress, 50.5, 224.0, 39.5) }
 
-        // Leaps don't matter in this mode.
+        // One leap and one crystal round: neither is enough yet.
         guide.onLeapToMe(view().current, 50.5, 224.0, 39.5)
-        guide.onLeapToMe(view().current, 50.5, 224.0, 39.5)
-        assertEquals(StepAction.HOLD, view().current!!.action)
-
         tracker.onChat("1/2 Energy Crystals are now active!", 10)
         tracker.onChat("2/2 Energy Crystals are now active!", 20)
         assertEquals(1, tracker.crystalRounds)
-        assertEquals(StepAction.HOLD, view().current!!.action, "first round is not enough")
+        assertEquals(StepAction.HOLD, view().current!!.action)
+
+        // Second crystal round arrives before the second leap: done.
         tracker.onChat("§a1§a/2 Energy Crystals are now active!", 30)
         tracker.onChat("§a2§a/2 Energy Crystals are now active!", 40)
         assertEquals(2, tracker.crystalRounds)
