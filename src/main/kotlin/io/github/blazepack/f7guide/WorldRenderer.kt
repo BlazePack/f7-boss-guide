@@ -37,9 +37,11 @@ object WorldRenderer {
             }
         }
 
-        current.area?.let { area ->
+        for (area in current.areas) {
             box(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
                 area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA, 4f)
+        }
+        current.areas.firstOrNull()?.let { area ->
             label(context, current.label, Vec3((area.minX + area.maxX + 1) / 2.0, area.maxY + 2.2, (area.minZ + area.maxZ + 1) / 2.0))
         }
 

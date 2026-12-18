@@ -64,15 +64,11 @@
       "WITHER_KING": [ { "do": "INFO", "label": "Berserk team dragons: Orange > Green > Red > Blue > Purple" } ]
     },
     "HEALER": {
-      "MAXOR": [
+      "MAXOR..STORM": [
         { "do": "HOLD", "pos": [50, 224, 39], "radius": 3, "leaps": 2, "crystalRounds": 2, "label": "Stand here for the Crystal Spirit leaps" },
-        { "do": "INFO", "from": [78, 221, 36], "to": [69, 221, 49], "label": "Mine down here into Storm" }
-      ],
-      "STORM": [
-        { "do": "OBJECTIVE", "target": "S1.DEV", "label": "Predev: Simon Says" },
-        { "do": "LEAP", "leapTo": "MAGE", "label": "Leap to Mage" },
-        { "do": "GOTO", "pos": [46, 169, 41], "radius": 12, "label": "Green pad: lower the green pillar on Storm" },
-        { "do": "LEAP", "leapTo": "ARCHER", "label": "Leap to Archer" }
+        { "do": "DIG", "areas": [[[78, 220, 36], [69, 220, 49]]], "label": "Mine down here into Storm" },
+        { "do": "DIG", "areas": [[[19, 167, 72], [12, 168, 72]], [[12, 166, 72], [12, 147, 72]]], "label": "Mine through here, then straight down" },
+        { "do": "INFO", "pos": [3, 119, 77], "label": "Go here to set up the arrows device" }
       ],
       "TERMINALS:1": [
         { "do": "OBJECTIVE", "target": "S1.DEV", "label": "Simon Says (if predev was not finished)" }

@@ -80,6 +80,7 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
                 StepAction.OBJECTIVE -> step.target?.let(progress::isDone) ?: false
                 StepAction.GOTO -> step.pos?.let { it.distSq(px, py, pz) <= step.radius * step.radius } ?: false
                 StepAction.HOLD -> holdProgress(step, tracker).let { (done, needed) -> needed > 0 && done >= needed }
+                StepAction.DIG -> step.areas.isNotEmpty() && py < step.areas.minOf { it.minY }
                 else -> false
             }
             if (met) finished += step.key
@@ -88,7 +89,7 @@ class Guide(var pack: StratPack, private val objectives: ObjectiveTable) {
         // A leap/swap/info step is done once any later step is done, or we reached the next place to be.
         for ((i, step) in steps.withIndex()) {
             if (step.key in finished || step.action == StepAction.OBJECTIVE ||
-                step.action == StepAction.GOTO || step.action == StepAction.HOLD
+                step.action == StepAction.GOTO || step.action == StepAction.HOLD || step.action == StepAction.DIG
             ) continue
             val later = steps.drop(i + 1)
             val laterDone = later.any { it.key in finished || it.key in skipped }
