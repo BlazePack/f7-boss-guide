@@ -2,6 +2,7 @@ package io.github.blazepack.f7guide
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
+import io.github.blazepack.f7guide.boot.WorldPipelines
 import io.github.blazepack.f7guide.core.BlockPos3
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.gui.Font
@@ -39,9 +40,8 @@ object WorldRenderer {
             }
         }
 
+        // Outlines first, so a problem with the fill can never hide them.
         for (area in current.areas) {
-            filledBox(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
-                area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA_FILL)
             box(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
                 area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA, 4f)
         }
@@ -49,10 +49,26 @@ object WorldRenderer {
             label(context, current.label, Vec3((area.minX + area.maxX + 1) / 2.0, area.maxY + 2.2, (area.minZ + area.maxZ + 1) / 2.0))
         }
 
-        val pos = guide.positionOf(current) ?: return
-        box(context, pos, CURRENT, 4f)
-        label(context, current.label, Vec3(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5))
+        guide.positionOf(current)?.let { pos ->
+            box(context, pos, CURRENT, 4f)
+            label(context, current.label, Vec3(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5))
+        }
+
+        if (current.areas.isNotEmpty() && fillWorks) {
+            try {
+                for (area in current.areas) {
+                    filledBox(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
+                        area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA_FILL)
+                }
+            } catch (t: Throwable) {
+                // E.g. an old loader after a live update: keep the outlines, stop trying the fill.
+                fillWorks = false
+                F7GuideMod.logger.warn("F7 Guide: area fill disabled", t)
+            }
+        }
     }
+
+    private var fillWorks = true
 
     private fun camera(): Vec3 = F7GuideMod.mc.gameRenderer.mainCamera().position()
 
@@ -89,9 +105,9 @@ object WorldRenderer {
     }
 
     /**
-     * See-through filled cuboid, depth tested. Every face is sent in both windings so it shows from
-     * inside the area too (you stand in the tunnel you are mining). Quad layout follows Odin's
-     * RenderUtils (BSD-3-Clause).
+     * See-through filled cuboid, depth tested, in our own quads pipeline (boot/WorldPipelines.kt).
+     * Culling is off there, so it shows from inside the area too (you stand in the tunnel you are
+     * mining). Quad layout follows Odin's RenderUtils (BSD-3-Clause).
      */
     private fun filledBox(
         context: LevelRenderContext,
@@ -114,10 +130,9 @@ object WorldRenderer {
             floatArrayOf(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1),
             floatArrayOf(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0),
         )
-        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugFilledBox()) { pose, buffer ->
+        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), WorldPipelines.QUADS_TRANSLUCENT) { pose, buffer ->
             for (f in faces) {
                 for (i in 0 until 4) buffer.addVertex(pose, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(rgba)
-                for (i in 3 downTo 0) buffer.addVertex(pose, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(rgba)
             }
         }
     }

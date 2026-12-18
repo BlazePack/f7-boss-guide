@@ -52,6 +52,7 @@ object Boot : ClientModInitializer {
         version = FabricLoader.getInstance().getModContainer(MOD_ID).map { it.metadata.version.friendlyString }.orElse("?")
         Updater.cleanUpOldDownloads()
         UiPipelines.init()
+        WorldPipelines.init()
 
         val first = Class.forName(MODULE_CLASS, true, Boot::class.java.classLoader)
             .getDeclaredConstructor().newInstance() as GuideModule
