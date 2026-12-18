@@ -3,7 +3,9 @@ package io.github.blazepack.f7guide
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import io.github.blazepack.f7guide.boot.WorldPipelines
+import io.github.blazepack.f7guide.core.Area
 import io.github.blazepack.f7guide.core.BlockPos3
+import net.minecraft.core.BlockPos
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.rendertype.RenderTypes
@@ -14,7 +16,7 @@ import net.minecraft.world.phys.Vec3
 
 /**
  * Draws the guide in the world: a box on your current target, dim boxes on later targets,
- * areas filled and outlined in aqua (the blocks to mine), and a floating label. No lines or beams: Roi asked for lines only
+ * areas outlined in aqua with every block still to mine tinted aqua, and a floating label. No lines or beams: Roi asked for lines only
  * where he explicitly wants them.
  *
  * Everything is depth tested: nothing is drawn through walls. Line drawing follows Odin's
@@ -56,10 +58,7 @@ object WorldRenderer {
 
         if (current.areas.isNotEmpty() && fillWorks) {
             try {
-                for (area in current.areas) {
-                    filledBox(context, area.minX.toDouble(), area.minY.toDouble(), area.minZ.toDouble(),
-                        area.maxX + 1.0, area.maxY + 1.0, area.maxZ + 1.0, AREA_FILL)
-                }
+                fillBlocks(context, current.areas, AREA_FILL)
             } catch (t: Throwable) {
                 // E.g. an old loader after a live update: keep the outlines, stop trying the fill.
                 fillWorks = false
@@ -105,34 +104,39 @@ object WorldRenderer {
     }
 
     /**
-     * See-through filled cuboid, depth tested, in our own quads pipeline (boot/WorldPipelines.kt).
-     * Culling is off there, so it shows from inside the area too (you stand in the tunnel you are
-     * mining). Quad layout follows Odin's RenderUtils (BSD-3-Clause).
+     * Tints every block in the areas that is still there (not yet mined) as its own see-through
+     * teal block. Faces shared by two such blocks are skipped, so you see the outside of what is
+     * left to mine, and each face sits a hair outside its block so the block can't hide it. Mined
+     * (air) blocks are left clear so you can see where you are. Drawn in our own quads pipeline
+     * (boot/WorldPipelines.kt), depth tested, culling off.
      */
-    private fun filledBox(
-        context: LevelRenderContext,
-        minX: Double, minY: Double, minZ: Double, maxX: Double, maxY: Double, maxZ: Double,
-        rgba: Int,
-    ) {
+    private fun fillBlocks(context: LevelRenderContext, areas: List<Area>, rgba: Int) {
+        val level = F7GuideMod.mc.level ?: return
+        val solid = HashSet<Long>()
+        val cursor = BlockPos.MutableBlockPos()
+        for (a in areas) for (x in a.minX..a.maxX) for (y in a.minY..a.maxY) for (z in a.minZ..a.maxZ) {
+            if (!level.getBlockState(cursor.set(x, y, z)).isAir) solid.add(BlockPos.asLong(x, y, z))
+        }
+        if (solid.isEmpty()) return
         val cam = camera()
-        val e = 0.01
-        val x0 = (minX - e - cam.x).toFloat()
-        val y0 = (minY - e - cam.y).toFloat()
-        val z0 = (minZ - e - cam.z).toFloat()
-        val x1 = (maxX + e - cam.x).toFloat()
-        val y1 = (maxY + e - cam.y).toFloat()
-        val z1 = (maxZ + e - cam.z).toFloat()
-        val faces = arrayOf(
-            floatArrayOf(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0),
-            floatArrayOf(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1),
-            floatArrayOf(x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0),
-            floatArrayOf(x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1),
-            floatArrayOf(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1),
-            floatArrayOf(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0),
-        )
+        val e = 0.005
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(), WorldPipelines.QUADS_TRANSLUCENT) { pose, buffer ->
-            for (f in faces) {
-                for (i in 0 until 4) buffer.addVertex(pose, f[i * 3], f[i * 3 + 1], f[i * 3 + 2]).setColor(rgba)
+            fun v(x: Double, y: Double, z: Double) {
+                buffer.addVertex(pose, (x - cam.x).toFloat(), (y - cam.y).toFloat(), (z - cam.z).toFloat()).setColor(rgba)
+            }
+            for (key in solid) {
+                val bx = BlockPos.getX(key)
+                val by = BlockPos.getY(key)
+                val bz = BlockPos.getZ(key)
+                val x0 = bx - e; val y0 = by - e; val z0 = bz - e
+                val x1 = bx + 1 + e; val y1 = by + 1 + e; val z1 = bz + 1 + e
+                fun open(dx: Int, dy: Int, dz: Int) = !solid.contains(BlockPos.asLong(bx + dx, by + dy, bz + dz))
+                if (open(-1, 0, 0)) { v(x0, y0, z0); v(x0, y0, z1); v(x0, y1, z1); v(x0, y1, z0) }
+                if (open(1, 0, 0)) { v(x1, y0, z1); v(x1, y0, z0); v(x1, y1, z0); v(x1, y1, z1) }
+                if (open(0, 0, -1)) { v(x0, y0, z0); v(x0, y1, z0); v(x1, y1, z0); v(x1, y0, z0) }
+                if (open(0, 0, 1)) { v(x1, y0, z1); v(x1, y1, z1); v(x0, y1, z1); v(x0, y0, z1) }
+                if (open(0, -1, 0)) { v(x0, y0, z0); v(x1, y0, z0); v(x1, y0, z1); v(x0, y0, z1) }
+                if (open(0, 1, 0)) { v(x0, y1, z1); v(x1, y1, z1); v(x1, y1, z0); v(x0, y1, z0) }
             }
         }
     }
